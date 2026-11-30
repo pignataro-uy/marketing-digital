@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Marketing Digital</title>
+<style>
+:root{
+  --ink:#16213E; --ink2:#0F3460; --coral:#E94560; --violet:#533483; --green:#2E9E6B;
+  --bg:#FAFAFC; --surface:#FFFFFF; --border:#E5E8F0;
+  --muted:#6B7280; --ice:#C9D6F0; --txt:#20242E;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:Arial,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--txt);}
+
+/* ── Password modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,16,40,0.85);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal-overlay.hidden{display:none;}
+.modal-box{background:var(--surface);border-radius:16px;padding:32px 28px;max-width:400px;width:100%;box-shadow:0 24px 64px rgba(10,16,40,0.3);}
+.modal-box .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--coral);margin-bottom:10px;}
+.modal-box h2{margin:0 0 10px;font-size:21px;}
+.modal-box p{margin:0 0 20px;font-size:13px;color:var(--muted);line-height:1.6;}
+.modal-box label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;}
+.modal-box input{width:100%;border:1px solid var(--border);border-radius:8px;padding:11px 13px;font-size:14px;font-family:Arial,sans-serif;color:var(--txt);margin-bottom:6px;}
+.modal-box input:focus{outline:2px solid var(--violet);border-color:var(--violet);}
+.modal-error{font-size:12px;color:var(--coral);min-height:18px;margin-bottom:12px;}
+.modal-btn{width:100%;background:var(--coral);color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;}
+.modal-btn:hover{background:#d53c54;}
+
+/* ── Header ── */
+header{background:var(--ink2);color:#fff;}
+.header-inner{max-width:860px;margin:0 auto;padding:24px 24px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--coral);margin-bottom:8px;}
+header h1{margin:0 0 4px;font-size:22px;font-weight:700;}
+header .sub{margin:0;font-size:12.5px;color:var(--ice);}
+.admin-badge{background:var(--coral);color:#fff;font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:5px 12px;border-radius:20px;white-space:nowrap;}
+
+/* ── Wrap ── */
+.wrap{max-width:860px;margin:0 auto;padding:28px 24px 60px;}
+.info-bar{
+  background:rgba(233,69,96,0.08);border:1px solid rgba(233,69,96,0.2);
+  border-radius:10px;padding:12px 16px;font-size:12.5px;color:var(--coral);
+  margin-bottom:22px;line-height:1.5;
+}
+.rows{display:flex;flex-direction:column;gap:10px;}
+
+/* ── Admin row ── */
+.admin-row{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  display:flex;align-items:center;gap:14px;padding:14px 18px;
+}
+.admin-row.is-active{border-color:var(--coral);background:rgba(233,69,96,0.04);}
+.admin-row.is-special{border-style:dashed;opacity:0.7;}
+.row-num{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none;}
+.row-info{flex:1;min-width:0;}
+.row-info h3{margin:0 0 2px;font-size:13.5px;font-weight:600;}
+.row-info p{margin:0;font-size:11.5px;color:var(--muted);}
+.row-controls{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
+
+/* Toggle */
+.toggle-wrap{display:flex;align-items:center;gap:7px;}
+.toggle-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.toggle{position:relative;width:40px;height:22px;flex:none;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.tslider{position:absolute;inset:0;background:var(--border);border-radius:11px;cursor:pointer;transition:background .2s;}
+.tslider::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s;}
+.toggle input:checked+.tslider{background:var(--green);}
+.toggle input:checked+.tslider::after{left:21px;}
+
+.active-badge{font-size:11px;font-weight:700;background:var(--coral);color:#fff;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;}
+.set-active-btn{font-size:11.5px;font-weight:700;color:var(--coral);background:none;border:1px solid var(--coral);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:Arial,sans-serif;white-space:nowrap;}
+.set-active-btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ── Save bar ── */
+.save-bar{
+  position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  box-shadow:0 -4px 16px rgba(10,16,40,0.07);
+}
+.save-status{font-size:12.5px;color:var(--muted);}
+.save-status.ok{color:var(--green);}
+.save-status.err{color:var(--coral);}
+.save-btn{background:var(--coral);color:#fff;border:none;border-radius:10px;padding:12px 28px;font-size:14px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;}
+.save-btn:hover{background:#d53c54;}
+.save-btn:disabled{opacity:0.4;cursor:not-allowed;}
+a.back-link{font-size:12.5px;color:var(--muted);text-decoration:none;}
+a.back-link:hover{color:var(--coral);}
+</style>
+</head>
+<body>
+
+<!-- Password modal -->
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal-box">
+    <div class="eyebrow">Marketing Digital para los Negocios</div>
+    <h2>Acceso docente</h2>
+    <p>Ingresá la contraseña de administrador para acceder al panel.</p>
+    <label for="pwd-input">Contraseña</label>
+    <input type="password" id="pwd-input" placeholder="••••••••" autocomplete="current-password">
+    <div class="modal-error" id="pwd-error"></div>
+    <button class="modal-btn" onclick="checkPassword()">Ingresar</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="eyebrow">Marketing Digital para los Negocios</div>
+      <h1>Panel del docente</h1>
+      <p class="sub">Habilitá módulos y marcá cuál está activo ahora — los estudiantes ven los cambios de inmediato.</p>
+    </div>
+    <span class="admin-badge">Docente</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="info-bar">
+    Los cambios se guardan en Cloudflare KV y se propagan a todos los estudiantes en segundos. Solo un módulo puede estar marcado como "Activo ahora".
+  </div>
+  <div class="rows" id="admin-rows">
+    <div style="text-align:center;padding:40px;color:var(--muted);font-size:13px;">Cargando…</div>
+  </div>
+</div>
+
+<div class="save-bar">
+  <a href="/" class="back-link">← Volver al portal</a>
+  <span class="save-status" id="save-status"></span>
+  <button class="save-btn" id="save-btn" onclick="saveConfig()">Publicar cambios</button>
+</div>
+
+<script>
+const MODULES = [
+  { id:1,  color:'#0F3460', title:'Introducción al Marketing Digital', exercises:[] },
+  { id:2,  color:'#533483', title:'Fundamentos y Consumidor Digital',  exercises:['Constructor de Buyer Persona'] },
+  { id:3,  color:'#E94560', title:'Plan de Mkt Digital I: Objetivos',  exercises:['Análisis de Situación','Objetivos y Estrategia'] },
+  { id:4,  color:'#0F3460', title:'Plan de Mkt Digital II: Herramientas', exercises:[] },
+  { id:5,  color:'#2E9E6B', title:'Sitio Web y Landing Page',           exercises:[] },
+  { id:6,  color:'#533483', title:'Analítica Web y Google Analytics 4', exercises:[] },
+  { id:7,  color:'#D97706', title:'Herramientas Pagas: Visión General', exercises:[] },
+  { id:'1P', color:'#E94560', title:'PRIMER PARCIAL', special:true,    exercises:[] },
+  { id:8,  color:'#0F3460', title:'SEO + GEO: Posicionamiento e IA',   exercises:[] },
+  { id:9,  color:'#533483', title:'SEM: Google Search Ads',            exercises:[] },
+  { id:10, color:'#2E9E6B', title:'Campañas de Display y Programática',exercises:[] },
+  { id:11, color:'#E94560', title:'Permission y Email Marketing',       exercises:[] },
+  { id:12, color:'#0F3460', title:'Social Media Marketing',            exercises:[] },
+  { id:13, color:'#533483', title:'E-Commerce',                        exercises:[] },
+];
+
+const DEFAULT_CONFIG = {
+  '1':'available','2':'available','3':'active-now',
+  '4':'locked','5':'locked','6':'locked','7':'locked',
+  '8':'locked','9':'locked','10':'locked','11':'locked','12':'locked','13':'locked'
+};
+
+let adminToken = '';
+let currentConfig = {};
+
+/* ── Password ── */
+function checkPassword(){
+  const v = document.getElementById('pwd-input').value;
+  if(!v){ document.getElementById('pwd-error').textContent='Ingresá la contraseña.'; return; }
+  adminToken = v;
+  document.getElementById('pwd-error').textContent = '';
+  document.getElementById('pwd-modal').classList.add('hidden');
+  loadConfig();
+}
+document.getElementById('pwd-input').addEventListener('keydown', e => { if(e.key==='Enter') checkPassword(); });
+setTimeout(()=>document.getElementById('pwd-input').focus(), 60);
+
+/* ── Config ── */
+async function loadConfig(){
+  try{
+    const r = await fetch('/api/config', { signal:AbortSignal.timeout(4000) });
+    currentConfig = r.ok ? await r.json() : { ...DEFAULT_CONFIG };
+  } catch { currentConfig = { ...DEFAULT_CONFIG }; }
+  renderRows();
+}
+
+function getState(id){ return currentConfig[String(id)] || 'locked'; }
+function setState(id, val){ currentConfig[String(id)] = val; }
+
+/* ── Render ── */
+function renderRows(){
+  const wrap = document.getElementById('admin-rows');
+  wrap.innerHTML = '';
+  MODULES.forEach(m => {
+    if(m.special) return;
+    const enabled = getState(m.id) !== 'locked';
+    const isActive = getState(m.id) === 'active-now';
+    const exTxt = m.exercises.length ? m.exercises.join(' · ') : 'Sin ejercicios asignados aún';
+
+    const row = document.createElement('div');
+    row.className = 'admin-row' + (isActive?' is-active':'');
+    row.id = 'row-' + m.id;
+    row.innerHTML = `
+      <div class="row-num" style="background:${m.color}">${m.id}</div>
+      <div class="row-info">
+        <h3>${m.title}</h3>
+        <p>${exTxt}</p>
+      </div>
+      <div class="row-controls">
+        <div class="toggle-wrap">
+          <span class="toggle-lbl">Habilitar</span>
+          <label class="toggle">
+            <input type="checkbox" id="tog-${m.id}" ${enabled?'checked':''} onchange="onToggle(${JSON.stringify(m.id)}, this.checked)">
+            <span class="tslider"></span>
+          </label>
+        </div>
+        ${isActive
+          ? `<span class="active-badge">Activo ahora</span>`
+          : `<button class="set-active-btn" id="act-${m.id}" onclick="setActive(${JSON.stringify(m.id)})" ${!enabled?'disabled':''}>Marcar activo</button>`
+        }
+      </div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+function onToggle(id, enabled){
+  if(!enabled){
+    if(getState(id)==='active-now') setState(id,'available');
+    setState(id,'locked');
+  } else {
+    if(getState(id)==='locked') setState(id,'available');
+  }
+  renderRows();
+}
+
+function setActive(id){
+  MODULES.forEach(m => {
+    if(!m.special && getState(m.id)==='active-now') setState(m.id,'available');
+  });
+  setState(id,'active-now');
+  renderRows();
+}
+
+/* ── Save ── */
+async function saveConfig(){
+  const btn = document.getElementById('save-btn');
+  const status = document.getElementById('save-status');
+  btn.disabled = true;
+  status.className = 'save-status';
+  status.textContent = 'Guardando…';
+  try{
+    const r = await fetch('/api/config', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+adminToken },
+      body: JSON.stringify(currentConfig),
+      signal: AbortSignal.timeout(6000),
+    });
+    if(r.status===401){ status.className='save-status err'; status.textContent='Contraseña incorrecta.'; }
+    else if(!r.ok){ throw new Error(); }
+    else { status.className='save-status ok'; status.textContent='✓ Publicado — los estudiantes ya ven los cambios.'; }
+  } catch {
+    status.className='save-status err';
+    status.textContent='Error al guardar. Verificá tu conexión.';
+  }
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>

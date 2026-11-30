@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Objetivos y Estrategia Digital — Ejercicio Clase 3 (Parte 2)</title>
+<style>
+  :root{
+    --ink:#16213E; --ink2:#0F3460; --coral:#E94560; --violet:#533483; --green:#2E9E6B;
+    --card:#F4F5FA; --card2:#FDEEF1; --card3:#EFEAF6; --txt:#20242E; --muted:#6B7280;
+    --ice:#C9D6F0; --border:#E5E8F0; --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--txt); background:#FAFAFC; }
+  header{ background:var(--ink); color:var(--white); padding:36px 24px 30px; }
+  header .eyebrow{ color:var(--coral); font-size:12px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; }
+  header h1{ margin:8px 0 6px; font-size:28px; }
+  header p{ margin:0; color:var(--ice); font-size:14px; max-width:760px; line-height:1.5;}
+  .wrap{ max-width:940px; margin:0 auto; padding:0 20px 60px; }
+  .id-card{
+    background:var(--white); border:1px solid var(--border); border-radius:12px;
+    padding:20px 22px; margin-top:-24px; box-shadow:0 4px 16px rgba(20,20,40,0.06);
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  }
+  @media (max-width:600px){ .id-card{ grid-template-columns:1fr; } }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  label{ font-size:12px; font-weight:bold; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+  input[type=text], input[type=number], textarea, select{
+    font-family:Arial, Helvetica, sans-serif; font-size:14px; color:var(--txt);
+    border:1px solid var(--border); border-radius:8px; padding:10px 12px; width:100%;
+    resize:vertical; background:var(--white);
+  }
+  input:focus, textarea:focus, select:focus{ outline:2px solid var(--violet); outline-offset:1px; border-color:var(--violet); }
+  section.block{ margin-top:34px; }
+  .block-head{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .num{
+    width:34px; height:34px; border-radius:50%; color:var(--white); font-weight:bold;
+    display:flex; align-items:center; justify-content:center; font-size:14px; flex:none;
+  }
+  .block-head h2{ margin:0; font-size:19px; }
+  .block-head .sub{ margin:2px 0 0; font-size:12.5px; color:var(--muted); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid4{ display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:14px; }
+  @media (max-width:750px){ .grid4{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:600px){ .grid2{ grid-template-columns:1fr; } }
+  .card{ background:var(--white); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .card textarea{ min-height:60px; }
+
+  .add-btn{
+    background:var(--card3); color:var(--violet); border:1px dashed var(--violet); border-radius:8px;
+    padding:10px 16px; font-size:13px; font-weight:bold; cursor:pointer; width:100%;
+  }
+  .add-btn:hover{ background:#E7DFF3; }
+  .objective{
+    background:var(--white); border:1px solid var(--border); border-radius:14px; padding:20px;
+    margin-bottom:18px; position:relative;
+  }
+  .objective-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:10px; }
+  .objective-head input[type=text]{ font-size:15px; font-weight:bold; border:none; border-bottom:2px solid var(--border); border-radius:0; padding:6px 2px; }
+  .objective-head input[type=text]:focus{ outline:none; border-color:var(--violet); }
+  .remove-obj{ background:none; border:none; color:var(--coral); font-size:12px; font-weight:bold; cursor:pointer; text-decoration:underline; white-space:nowrap; }
+
+  .smart-check-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; background:var(--card); border-radius:10px; padding:12px 14px; }
+  .smart-check-item{ display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; text-transform:none; letter-spacing:normal; }
+  .smart-check-item input[type=checkbox]{ width:20px; height:20px; accent-color:var(--green); cursor:pointer; flex:none; }
+  .smart-check-item .letter{
+    width:24px; height:24px; border-radius:50%; background:var(--border); color:var(--white);
+    display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; flex:none;
+  }
+  .smart-check-item input:checked ~ .letter{ background:var(--green); }
+  .smart-check-item .txt{ font-size:12.5px; color:var(--txt); }
+  .smart-check-item .txt b{ margin-right:4px; }
+
+  .smart-summary{
+    display:flex; align-items:center; gap:14px; background:var(--card3); border-radius:10px; padding:12px 16px;
+  }
+  .smart-summary .score{ font-size:22px; font-weight:bold; color:var(--violet); min-width:52px; }
+  .smart-summary .status{ font-size:12.5px; font-weight:bold; padding:4px 12px; border-radius:20px; color:var(--white); }
+  .status.complete{ background:var(--green); }
+  .status.partial{ background:#E3A857; }
+  .status.empty{ background:var(--muted); }
+
+  .type-select{ display:flex; gap:10px; margin-bottom:14px; }
+  .type-btn{
+    flex:1; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--white);
+    font-size:12.5px; font-weight:bold; color:var(--muted); cursor:pointer; text-align:center;
+  }
+  .type-btn.active.branding{ background:var(--violet); border-color:var(--violet); color:var(--white); }
+  .type-btn.active.performance{ background:var(--coral); border-color:var(--coral); color:var(--white); }
+
+  .funnel-select{ display:flex; gap:10px; margin-bottom:14px; }
+  .funnel-btn{
+    flex:1; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--white);
+    font-size:12.5px; font-weight:bold; color:var(--muted); cursor:pointer; text-align:center;
+  }
+  .funnel-btn.active{ background:var(--ink2); border-color:var(--ink2); color:var(--white); }
+
+  /* Chips */
+  .chip-list{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    padding:8px 14px; border-radius:20px; border:1px solid var(--border); background:var(--white);
+    font-size:12.5px; font-weight:bold; color:var(--muted); cursor:pointer; position:relative;
+  }
+  .chip.active{ background:var(--violet); border-color:var(--violet); color:var(--white); }
+  .chip.new-chip{ border-color:var(--coral); color:var(--coral); }
+  .chip.new-chip.active{ background:var(--coral); border-color:var(--coral); color:var(--white); }
+  .chip .new-badge{ font-size:8.5px; vertical-align:top; margin-left:2px; }
+
+  .actions{ margin-top:40px; display:flex; gap:12px; flex-wrap:wrap; }
+  .btn{ border:none; border-radius:10px; padding:14px 22px; font-size:14px; font-weight:bold; cursor:pointer; font-family:Arial, sans-serif; }
+  .btn-primary{ background:var(--coral); color:var(--white); }
+  .btn-primary:hover{ background:#D63A50; }
+  .btn-secondary{ background:var(--white); color:var(--ink); border:1px solid var(--border); }
+  .btn-secondary:hover{ background:var(--card); }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+
+  #results{ margin-top:44px; display:none; }
+  #results.show{ display:block; }
+  .results-head{ background:var(--ink); color:var(--white); border-radius:12px 12px 0 0; padding:18px 22px; }
+  .results-head h2{ margin:0 0 4px; font-size:19px; }
+  .results-head p{ margin:0; font-size:12.5px; color:var(--ice); }
+  table.rtable{ width:100%; border-collapse:collapse; background:var(--white); }
+  table.rtable th, table.rtable td{ text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:top; }
+  table.rtable th{ background:var(--card); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); }
+  table.rtable tr:last-child td{ border-bottom:none; }
+  .tag{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:bold; color:var(--white); white-space:nowrap; }
+
+  .smart-recap{ margin-top:18px; }
+  .smart-recap table{ width:100%; border-collapse:collapse; background:var(--white); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .smart-recap th, .smart-recap td{ padding:9px 12px; font-size:12.5px; border-bottom:1px solid var(--border); text-align:left; }
+  .smart-recap th{ background:var(--card); font-size:10.5px; text-transform:uppercase; color:var(--muted); }
+
+  .empty-note{ padding:24px; text-align:center; color:var(--muted); font-size:13px; background:var(--white); }
+  footer{ text-align:center; padding:30px 20px 50px; color:var(--muted); font-size:11.5px; }
+
+  @media print{
+    .actions, .add-btn, .remove-obj { display:none !important; }
+    body{ background:white; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="padding:0;">
+    <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ice);text-decoration:none;margin-bottom:12px;opacity:0.8;">← Portal del curso</a>
+    <div class="eyebrow">Marketing Digital para los Negocios · Clase 3 (Parte 2) · Eje 3</div>
+    <h1>Objetivos y Estrategia Digital</h1>
+    <p>Planteá tus objetivos, chequeá que sean SMART con el checklist, y definí la estrategia digital. Al final generás una tabla de hallazgos para sumar a tu obligatorio.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="id-card">
+    <div class="field">
+      <label for="empresa">Empresa / marca elegida</label>
+      <input type="text" id="empresa" placeholder="Ej: Culto Café">
+    </div>
+    <div class="field">
+      <label for="equipo">Integrantes del equipo</label>
+      <input type="text" id="equipo" placeholder="Nombres del equipo">
+    </div>
+  </div>
+
+  <!-- 1. OBJETIVOS -->
+  <section class="block">
+    <div class="block-head">
+      <div class="num" style="background:var(--ink2)">1</div>
+      <div>
+        <h2>Objetivos</h2>
+        <p class="sub">Un objetivo de marketing general, y objetivos digitales redactados en una oración, chequeados con el checklist SMART.</p>
+      </div>
+    </div>
+
+    <div class="card field" style="margin-bottom:18px;">
+      <label for="obj-marketing">Objetivo de marketing general</label>
+      <textarea id="obj-marketing" placeholder="Ej: aumentar el conocimiento de marca en el próximo trimestre"></textarea>
+    </div>
+
+    <div id="objectives-list"></div>
+    <button class="add-btn" id="add-objective" type="button">+ Agregar objetivo digital</button>
+  </section>
+
+  <!-- 2. ESTRATEGIA -->
+  <section class="block">
+    <div class="block-head">
+      <div class="num" style="background:var(--violet)">2</div>
+      <div>
+        <h2>Estrategia</h2>
+        <p class="sub">Qué comunicamos, a quién, y con qué mensaje.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <label style="margin-bottom:10px; display:block;">¿Qué comunicamos?</label>
+      <div class="chip-list" id="que-chips">
+        <button class="chip" type="button" data-value="Lanzamiento">Lanzamiento</button>
+        <button class="chip" type="button" data-value="Relanzamiento">Relanzamiento</button>
+        <button class="chip" type="button" data-value="Oferta / Promoción">Oferta / Promoción</button>
+        <button class="chip" type="button" data-value="Baja de precio">Baja de precio</button>
+        <button class="chip" type="button" data-value="Subproducto">Subproducto</button>
+        <button class="chip" type="button" data-value="Cross category">Cross category</button>
+        <button class="chip" type="button" data-value="Evento">Evento</button>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card field">
+        <label for="e-publico">A quién se lo comunicamos — Público objetivo</label>
+        <textarea id="e-publico" placeholder="El segmento al que buscamos llegar"></textarea>
+      </div>
+      <div class="card field">
+        <label for="e-avatar">Avatar / Buyer Persona</label>
+        <textarea id="e-avatar" placeholder="Perfil del cliente ideal"></textarea>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <label style="margin-bottom:10px; display:block;">Segmentación</label>
+      <div class="grid4">
+        <div class="field"><label style="text-transform:none; font-size:11px;">Geográfica</label><textarea id="s-geo" placeholder="Países, ciudades, barrios..."></textarea></div>
+        <div class="field"><label style="text-transform:none; font-size:11px;">Demográfica</label><textarea id="s-demo" placeholder="Edad, sexo, NSE..."></textarea></div>
+        <div class="field"><label style="text-transform:none; font-size:11px;">Psicográfica</label><textarea id="s-psico" placeholder="Intereses, valores..."></textarea></div>
+        <div class="field"><label style="text-transform:none; font-size:11px;">Conductual</label><textarea id="s-conduct" placeholder="Hábitos digitales..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card field">
+        <label for="e-mensaje">Mensaje / Insight</label>
+        <textarea id="e-mensaje" placeholder="¿Qué idea central queremos transmitir?"></textarea>
+      </div>
+      <div class="card field">
+        <label for="e-valor">Propuesta de valor</label>
+        <textarea id="e-valor" placeholder="¿Qué beneficios ofrecemos que nos diferencian?"></textarea>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <label style="margin-bottom:10px; display:block;">Posicionamiento</label>
+      <div class="grid2">
+        <div class="field" style="margin-bottom:12px;">
+          <label style="text-transform:none; font-size:11px;">Marco de referencia</label>
+          <textarea id="e-pos-marco" placeholder="¿Contra quién competimos?"></textarea>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label style="text-transform:none; font-size:11px;">Punto de diferencia</label>
+          <textarea id="e-pos-punto" placeholder="¿Qué nos hace únicos?"></textarea>
+        </div>
+      </div>
+      <div class="field">
+        <label style="text-transform:none; font-size:11px;">Razón para creer</label>
+        <textarea id="e-pos-razon" placeholder="¿Por qué el consumidor debería creer en esa diferencia?"></textarea>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <label style="margin-bottom:10px; display:block;">Comunicación — canales (POEM)</label>
+      <div class="chip-list" id="canales-chips">
+        <button class="chip" type="button" data-value="Google Search / SEM">Google Search / SEM</button>
+        <button class="chip" type="button" data-value="Redes sociales">Redes sociales</button>
+        <button class="chip" type="button" data-value="Display">Display</button>
+        <button class="chip" type="button" data-value="Email marketing">Email marketing</button>
+        <button class="chip" type="button" data-value="Blog / contenido propio">Blog / contenido propio</button>
+        <button class="chip" type="button" data-value="PR / Influencers">PR / Influencers</button>
+        <button class="chip" type="button" data-value="Social commerce">Social commerce</button>
+        <button class="chip" type="button" data-value="GEO / IA generativa">GEO / IA generativa</button>
+      </div>
+    </div>
+
+    <div class="card field">
+      <label for="e-presupuesto">Presupuesto estimado</label>
+      <input type="text" id="e-presupuesto" placeholder="Ej: USD 500/mes, distribuido entre SEM y redes">
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="generate-btn" type="button">Generar tabla de hallazgos</button>
+    <button class="btn btn-secondary" id="csv-btn" type="button" disabled>Descargar CSV</button>
+    <button class="btn btn-secondary" id="print-btn" type="button" disabled>Imprimir / Guardar PDF</button>
+  </div>
+
+  <div id="results">
+    <div class="results-head">
+      <h2 id="results-title">Tabla de hallazgos</h2>
+      <p>Objetivos y Estrategia Digital · Marketing Digital para los Negocios</p>
+    </div>
+    <table class="rtable" id="results-table">
+      <thead><tr><th style="width:16%">Eje</th><th style="width:22%">Categoría</th><th>Hallazgo</th></tr></thead>
+      <tbody id="results-body"></tbody>
+    </table>
+    <div class="smart-recap" id="smart-recap"></div>
+  </div>
+</div>
+
+<footer>Marketing Digital para los Negocios · Clase 3 (Parte 2) · Docente: Carlos Pignataro</footer>
+
+<script>
+  const EJE_COLORS = { "Objetivos": "#0F3460", "Estrategia": "#533483" };
+  const SMART_LETTERS = [
+    { key: 's', label: 'S', full: 'Específico', hint: 'dice qué, cómo, cuándo y dónde' },
+    { key: 'm', label: 'M', full: 'Medible', hint: 'tiene un KPI concreto' },
+    { key: 'a', label: 'A', full: 'Alcanzable', hint: 'es posible lograrlo' },
+    { key: 'r', label: 'R', full: 'Accesible', hint: 'cuenta con los recursos y medios' },
+    { key: 't', label: 'T', full: 'A tiempo', hint: 'tiene una fecha límite' },
+  ];
+  const FUNNEL_STAGES = [
+    { key: 'TOFU', hint: 'Awareness' },
+    { key: 'MOFU', hint: 'Consideración' },
+    { key: 'BOFU', hint: 'Conversión' },
+    { key: 'FIDE', hint: 'Fidelización' },
+  ];
+
+  function toggleChip(container) {
+    container.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => chip.classList.toggle('active'));
+    });
+  }
+  ['que-chips', 'canales-chips'].forEach((id) => {
+    toggleChip(document.getElementById(id));
+  });
+
+  /* ---------- Objectives ---------- */
+  let objCount = 0;
+  function addObjective(name = '') {
+    objCount++;
+    const id = objCount;
+    const div = document.createElement('div');
+    div.className = 'objective';
+    div.dataset.id = id;
+
+    const checklist = SMART_LETTERS.map(l => `
+      <label class="smart-check-item">
+        <input type="checkbox" class="smart-${l.key}">
+        <span class="letter">${l.label}</span>
+        <span class="txt"><b>${l.full}:</b> ${l.hint}</span>
+      </label>`).join('');
+
+    const funnelButtons = FUNNEL_STAGES.map(f => `<button class="funnel-btn" type="button" data-stage="${f.key}">${f.key}</button>`).join('');
+
+    div.innerHTML = `
+      <div class="objective-head">
+        <input type="text" class="obj-name" placeholder="Nombre corto del objetivo (ej: Aumentar tráfico web)" value="${name}">
+        <button class="remove-obj" type="button" onclick="this.closest('.objective').remove()">Quitar objetivo</button>
+      </div>
+      <div class="type-select">
+        <button class="type-btn branding" type="button" data-type="Branding">Branding</button>
+        <button class="type-btn performance" type="button" data-type="Performance">Performance</button>
+      </div>
+      <div class="funnel-select">${funnelButtons}</div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Objetivo digital, en una oración</label>
+        <textarea class="obj-sentence" placeholder="Ej: Aumentar en un 15% las visitas al sitio web en los próximos 2 meses, mediante SEO y campañas en redes."></textarea>
+      </div>
+      <div class="smart-check-list">${checklist}</div>
+      <div class="smart-summary">
+        <div class="score" id="score-${id}">0/5</div>
+        <div class="status empty" id="status-${id}">Sin completar</div>
+      </div>
+    `;
+    document.getElementById('objectives-list').appendChild(div);
+
+    div.querySelectorAll('.type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        div.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    div.querySelectorAll('.funnel-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        div.querySelectorAll('.funnel-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    SMART_LETTERS.forEach((l) => {
+      div.querySelector('.smart-' + l.key).addEventListener('change', () => recalcSmart(id));
+    });
+  }
+  document.getElementById('add-objective').addEventListener('click', () => addObjective());
+  addObjective(); addObjective();
+
+  function recalcSmart(id) {
+    const div = document.querySelector(`.objective[data-id="${id}"]`);
+    let filled = 0;
+    SMART_LETTERS.forEach((l) => {
+      if (div.querySelector('.smart-' + l.key).checked) filled++;
+    });
+    document.getElementById(`score-${id}`).textContent = `${filled}/5`;
+    const statusEl = document.getElementById(`status-${id}`);
+    statusEl.classList.remove('complete', 'partial', 'empty');
+    if (filled === 5) { statusEl.textContent = 'SMART completo'; statusEl.classList.add('complete'); }
+    else if (filled > 0) { statusEl.textContent = 'Incompleto'; statusEl.classList.add('partial'); }
+    else { statusEl.textContent = 'Sin completar'; statusEl.classList.add('empty'); }
+  }
+
+  function val(id){ return document.getElementById(id).value.trim(); }
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML.replace(/\n/g, '<br>');
+  }
+  function activeChipsText(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} .chip.active`)).map(c => c.dataset.value);
+  }
+
+  function generateTable(){
+    const rows = [];
+    const smartRecapRows = [];
+
+    if (val('obj-marketing')) rows.push(["Objetivos", "Objetivo de marketing general", val('obj-marketing')]);
+
+    document.querySelectorAll('#objectives-list .objective').forEach((div) => {
+      const name = div.querySelector('.obj-name').value.trim() || 'Objetivo digital';
+      const typeBtn = div.querySelector('.type-btn.active');
+      const type = typeBtn ? typeBtn.dataset.type : '—';
+      const funnelBtn = div.querySelector('.funnel-btn.active');
+      const funnel = funnelBtn ? funnelBtn.dataset.stage : '—';
+      const sentence = div.querySelector('.obj-sentence').value.trim();
+
+      let filled = 0;
+      SMART_LETTERS.forEach(l => { if (div.querySelector('.smart-' + l.key).checked) filled++; });
+
+      if (sentence) rows.push(["Objetivos", `${name} (${type} · ${funnel})`, `${sentence} — SMART: ${filled}/5`]);
+
+      smartRecapRows.push([name, type, funnel, `${filled}/5`, filled === 5 ? 'SMART completo' : (filled > 0 ? 'Incompleto' : 'Sin completar')]);
+    });
+
+    const que = activeChipsText('que-chips');
+    if (que.length) rows.push(["Estrategia", "Qué comunicamos", que.join(', ')]);
+    if (val('e-publico')) rows.push(["Estrategia", "Público objetivo", val('e-publico')]);
+    if (val('e-avatar')) rows.push(["Estrategia", "Avatar / Buyer Persona", val('e-avatar')]);
+
+    const segs = [["Geográfica", val('s-geo')], ["Demográfica", val('s-demo')], ["Psicográfica", val('s-psico')], ["Conductual", val('s-conduct')]];
+    const segTexts = segs.filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`);
+    if (segTexts.length) rows.push(["Estrategia", "Segmentación", segTexts.join(' | ')]);
+
+    if (val('e-mensaje')) rows.push(["Estrategia", "Mensaje / Insight", val('e-mensaje')]);
+    if (val('e-valor')) rows.push(["Estrategia", "Propuesta de valor", val('e-valor')]);
+    const posParts = [["Marco de referencia", val('e-pos-marco')], ["Punto de diferencia", val('e-pos-punto')], ["Razón para creer", val('e-pos-razon')]]
+      .filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`);
+    if (posParts.length) rows.push(["Estrategia", "Posicionamiento", posParts.join(' | ')]);
+
+
+    const canales = activeChipsText('canales-chips');
+    if (canales.length) rows.push(["Estrategia", "Canales (POEM)", canales.join(', ')]);
+    if (val('e-presupuesto')) rows.push(["Estrategia", "Presupuesto estimado", val('e-presupuesto')]);
+
+    const tbody = document.getElementById('results-body');
+    tbody.innerHTML = '';
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" class="empty-note">Todavía no completaste ningún campo. Volvé al formulario y sumá tus hallazgos.</td></tr>';
+    } else {
+      rows.forEach(([eje, cat, texto]) => {
+        const tr = document.createElement('tr');
+        const color = EJE_COLORS[eje] || '#6B7280';
+        tr.innerHTML = `<td><span class="tag" style="background:${color}">${eje}</span></td><td><strong>${escapeHtml(cat)}</strong></td><td>${escapeHtml(texto)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const empresa = val('empresa');
+    document.getElementById('results-title').textContent = empresa ? `Tabla de hallazgos — ${empresa}` : 'Tabla de hallazgos';
+
+    const recapDiv = document.getElementById('smart-recap');
+    if (smartRecapRows.length) {
+      recapDiv.innerHTML = `
+        <table>
+          <thead><tr><th>Objetivo</th><th>Tipo</th><th>Etapa</th><th>Score SMART</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${smartRecapRows.map(([n,t,f,s,st]) => `<tr><td>${escapeHtml(n)}</td><td>${escapeHtml(t)}</td><td>${escapeHtml(f)}</td><td>${s}</td><td>${st}</td></tr>`).join('')}
+          </tbody>
+        </table>`;
+    } else {
+      recapDiv.innerHTML = '';
+    }
+
+    document.getElementById('results').classList.add('show');
+    document.getElementById('csv-btn').disabled = rows.length === 0;
+    document.getElementById('print-btn').disabled = rows.length === 0;
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    window._lastRows = rows;
+    window._lastSmart = smartRecapRows;
+  }
+
+  function downloadCSV(){
+    const empresa = val('empresa') || 'empresa';
+    let csv = 'Eje,Categoria,Hallazgo\n';
+    (window._lastRows || []).forEach(([eje, cat, texto]) => {
+      const clean = (s) => '"' + String(s).replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+      csv += [clean(eje), clean(cat), clean(texto)].join(',') + '\n';
+    });
+    csv += '\nObjetivo,Tipo,Etapa,Score SMART,Estado\n';
+    (window._lastSmart || []).forEach(([n,t,f,s,st]) => {
+      const clean = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+      csv += [clean(n), clean(t), clean(f), clean(s), clean(st)].join(',') + '\n';
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `objetivos-estrategia-${empresa.toLowerCase().replace(/\s+/g,'-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('generate-btn').addEventListener('click', generateTable);
+  document.getElementById('csv-btn').addEventListener('click', downloadCSV);
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+  // Pre-fill team name from URL param or localStorage
+  (function prefillEquipo(){
+    const params = new URLSearchParams(location.search);
+    const fromUrl = params.get('equipo');
+    const fromStorage = (function(){ try{ return localStorage.getItem('mkd_equipo')||''; }catch{ return ''; } })();
+    const equipo = fromUrl || fromStorage;
+    if(equipo){
+      const el = document.getElementById('equipo');
+      if(el && !el.value) el.value = equipo;
+    }
+  })();
+</script>
+
+</body>
+</html>

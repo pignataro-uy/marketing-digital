@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Digital para los Negocios</title>
+<style>
+:root {
+  --ink:#16213E; --ink2:#0F3460; --coral:#E94560; --violet:#533483; --green:#2E9E6B;
+  --bg:#FAFAFC; --surface:#FFFFFF; --border:#E5E8F0;
+  --muted:#6B7280; --ice:#C9D6F0; --txt:#20242E;
+  --r:12px;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:Arial,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--txt);}
+
+/* ── Modal overlay ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(10,16,40,0.72);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;padding:20px;
+}
+.modal-overlay.hidden{display:none;}
+.modal-box{
+  background:var(--surface);border-radius:16px;
+  padding:32px 28px;max-width:460px;width:100%;
+  box-shadow:0 24px 64px rgba(10,16,40,0.3);
+}
+.modal-box .eyebrow{
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--coral);margin-bottom:10px;
+}
+.modal-box h2{margin:0 0 10px;font-size:22px;}
+.modal-box p{margin:0 0 20px;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.modal-box label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;}
+.modal-box input{
+  width:100%;border:1px solid var(--border);border-radius:8px;
+  padding:11px 13px;font-size:14px;font-family:Arial,sans-serif;
+  color:var(--txt);margin-bottom:6px;
+}
+.modal-box input:focus{outline:2px solid var(--violet);border-color:var(--violet);}
+.modal-error{font-size:12px;color:var(--coral);min-height:18px;margin-bottom:12px;}
+.modal-btn{
+  width:100%;background:var(--coral);color:#fff;border:none;
+  border-radius:10px;padding:14px;font-size:15px;font-weight:700;
+  font-family:Arial,sans-serif;cursor:pointer;
+}
+.modal-btn:hover{background:#d53c54;}
+
+/* ── Header ── */
+header{background:var(--ink);color:#fff;}
+.header-inner{
+  max-width:1100px;margin:0 auto;
+  padding:28px 24px 32px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--coral);margin-bottom:8px;}
+header h1{margin:0 0 6px;font-size:26px;font-weight:700;}
+header .sub{margin:0;font-size:13px;color:var(--ice);}
+
+/* ── Team bar ── */
+.team-bar{
+  background:var(--ink2);
+  display:flex;align-items:center;gap:12px;
+  padding:12px 24px;flex-wrap:wrap;
+}
+.team-bar-inner{max-width:1100px;margin:0 auto;width:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.team-label{font-size:11.5px;font-weight:700;color:var(--ice);white-space:nowrap;}
+.team-name{font-size:13.5px;color:#fff;font-weight:600;flex:1;}
+.team-change{
+  font-size:12px;color:var(--ice);background:none;border:1px solid rgba(255,255,255,0.2);
+  border-radius:6px;padding:5px 11px;cursor:pointer;font-family:Arial,sans-serif;white-space:nowrap;
+}
+.team-change:hover{background:rgba(255,255,255,0.08);}
+
+/* ── Module grid ── */
+.wrap{max-width:1100px;margin:0 auto;padding:28px 24px 60px;}
+.section-title{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+  color:var(--muted);margin-bottom:16px;
+}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+
+/* ── Module card ── */
+.mod-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  transition:box-shadow .15s;
+}
+.mod-card:hover:not(.locked){box-shadow:0 6px 24px rgba(20,20,40,0.1);}
+.mod-card.locked{opacity:0.6;}
+.mod-card.active-now{border-color:var(--coral);box-shadow:0 0 0 3px rgba(233,69,96,0.14);}
+.mod-card.special{border-style:dashed;background:rgba(233,69,96,0.03);}
+
+.mod-top{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start;}
+.mod-num{
+  width:34px;height:34px;border-radius:9px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;
+}
+.mod-info h3{margin:0 0 4px;font-size:14px;font-weight:700;line-height:1.3;}
+.mod-info p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5;}
+
+.mod-status{
+  padding:8px 18px 10px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:7px;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;flex:none;}
+.status-txt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.s-available .status-dot{background:var(--green);}  .s-available .status-txt{color:var(--green);}
+.s-locked   .status-dot{background:var(--muted);}  .s-locked   .status-txt{color:var(--muted);}
+.s-active   .status-dot{background:var(--coral);}  .s-active   .status-txt{color:var(--coral);}
+.s-special  .status-dot{background:#D97706;}        .s-special  .status-txt{color:#D97706;}
+
+.mod-exercises{padding:10px 18px 16px;display:flex;flex-direction:column;gap:8px;}
+.ex-btn{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(83,52,131,0.08);border:1px solid rgba(83,52,131,0.2);
+  border-radius:8px;padding:10px 13px;
+  font-size:12.5px;font-weight:700;color:var(--violet);
+  cursor:pointer;font-family:Arial,sans-serif;text-align:left;
+  text-decoration:none;
+}
+.ex-btn:hover{background:rgba(83,52,131,0.15);}
+
+footer{text-align:center;padding:28px 20px 48px;color:var(--muted);font-size:11.5px;}
+
+/* ── Spinner ── */
+.loading{text-align:center;padding:48px;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+
+<!-- ── Team modal ── -->
+<div class="modal-overlay" id="team-modal">
+  <div class="modal-box">
+    <div class="eyebrow">Marketing Digital para los Negocios</div>
+    <h2>Ingresá tu equipo</h2>
+    <p>Antes de comenzar, registrá los nombres de los integrantes de tu equipo. Este dato se va a incluir en todos los ejercicios.</p>
+    <label for="modal-team-input">Integrantes del equipo</label>
+    <input type="text" id="modal-team-input" placeholder="Ej: García, Martínez, Pereira" autocomplete="off" maxlength="120">
+    <div class="modal-error" id="modal-error"></div>
+    <button class="modal-btn" onclick="confirmTeam()">Entrar al portal →</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="eyebrow">Universidad ORT Uruguay · 2026</div>
+      <h1>Marketing Digital para los Negocios</h1>
+      <p class="sub">Ejercicios y herramientas de clase — Docente: Carlos Pignataro</p>
+    </div>
+  </div>
+</header>
+
+<div class="team-bar">
+  <div class="team-bar-inner">
+    <span class="team-label">Equipo:</span>
+    <span class="team-name" id="team-display"></span>
+    <button class="team-change" onclick="changeTeam()">Cambiar</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="section-title">Programa del curso</div>
+  <div class="mod-grid" id="mod-grid">
+    <div class="loading">Cargando módulos…</div>
+  </div>
+</div>
+
+<footer>Marketing Digital para los Negocios · Docente: Carlos Pignataro</footer>
+
+<script>
+const STORAGE_KEY = 'mkd_equipo';
+
+const MODULES = [
+  { id:1,  color:'#0F3460', title:'Introducción al Marketing Digital',
+    desc:'Repaso de marketing tradicional, medios digitales y economía digital.',
+    exercises:[] },
+  { id:2,  color:'#533483', title:'Fundamentos y Consumidor Digital',
+    desc:'Modelo AVC, buyer persona y análisis de situación.',
+    exercises:[
+      { label:'Constructor de Buyer Persona', file:'customer-avatar.html' },
+    ]},
+  { id:3,  color:'#E94560', title:'Plan de Mkt Digital I: Objetivos y Estrategia',
+    desc:'Objetivos SMART, segmentación y propuesta de valor.',
+    exercises:[
+      { label:'Análisis de Situación y Status Digital', file:'analisis-situacion.html' },
+      { label:'Objetivos y Estrategia Digital',         file:'objetivos-estrategia.html' },
+    ]},
+  { id:4,  color:'#0F3460', title:'Plan de Mkt Digital II: Herramientas y Acción',
+    desc:'POEM, funnel, plan de acción e indicadores de seguimiento.',
+    exercises:[] },
+  { id:5,  color:'#2E9E6B', title:'Sitio Web y Landing Page',
+    desc:'Tipos de sitios, especificaciones técnicas, landing pages.',
+    exercises:[] },
+  { id:6,  color:'#533483', title:'Analítica Web y Google Analytics 4',
+    desc:'Métricas clave, instrumentos de medición, GA4.',
+    exercises:[] },
+  { id:7,  color:'#D97706', title:'Herramientas Pagas: Visión General',
+    desc:'Portales, buscadores, social ads y modelos de compra.',
+    exercises:[] },
+  { id:'1P', color:'#E94560', title:'PRIMER PARCIAL', special:true,
+    desc:'Evaluación parcial del curso.',
+    exercises:[] },
+  { id:8,  color:'#0F3460', title:'SEO + GEO: Posicionamiento Orgánico e IA',
+    desc:'On-page, off-page, GEO para ChatGPT, Perplexity y Google SGE.',
+    exercises:[] },
+  { id:9,  color:'#533483', title:'SEM: Google Search Ads',
+    desc:'Puja, gestión y optimización de campañas en buscadores.',
+    exercises:[] },
+  { id:10, color:'#2E9E6B', title:'Campañas de Display y Programática',
+    desc:'Google Display Network, remarketing y segmentación por audiencias.',
+    exercises:[] },
+  { id:11, color:'#E94560', title:'Permission Marketing y Email Marketing',
+    desc:'Claves de campaña, gestión de bases de datos, métricas.',
+    exercises:[] },
+  { id:12, color:'#0F3460', title:'Social Media Marketing',
+    desc:'SMO, plan de redes, Meta Ads, LinkedIn Ads.',
+    exercises:[] },
+  { id:13, color:'#533483', title:'E-Commerce',
+    desc:'Modelos de negocio, Tiendanube, Shopify, integración con el plan de marketing.',
+    exercises:[] },
+];
+
+const DEFAULT_CONFIG = {
+  '1':'available','2':'available','3':'active-now',
+  '4':'locked','5':'locked','6':'locked','7':'locked',
+  '8':'locked','9':'locked','10':'locked','11':'locked','12':'locked','13':'locked'
+};
+
+const STATUS_INFO = {
+  'available':  { txt:'Disponible',      cls:'s-available' },
+  'active-now': { txt:'Activo ahora ⚡', cls:'s-active'    },
+  'locked':     { txt:'Próximamente',    cls:'s-locked'    },
+  'special':    { txt:'Evaluación',      cls:'s-special'   },
+};
+
+/* ── Team modal ── */
+function getTeam(){ try{ return localStorage.getItem(STORAGE_KEY)||''; }catch{ return ''; } }
+function setTeam(v){ try{ localStorage.setItem(STORAGE_KEY, v); }catch{} }
+
+function confirmTeam(){
+  const v = document.getElementById('modal-team-input').value.trim();
+  if(!v){ document.getElementById('modal-error').textContent='Ingresá al menos un nombre antes de continuar.'; return; }
+  setTeam(v);
+  document.getElementById('team-display').textContent = v;
+  document.getElementById('team-modal').classList.add('hidden');
+}
+
+function changeTeam(){
+  document.getElementById('modal-team-input').value = getTeam();
+  document.getElementById('modal-error').textContent = '';
+  document.getElementById('team-modal').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('modal-team-input').focus(), 60);
+}
+
+document.getElementById('modal-team-input').addEventListener('keydown', e => { if(e.key==='Enter') confirmTeam(); });
+
+/* ── Config fetch ── */
+async function fetchConfig(){
+  try{
+    const r = await fetch('/api/config', { signal: AbortSignal.timeout(4000) });
+    if(!r.ok) throw new Error();
+    return await r.json();
+  } catch {
+    return DEFAULT_CONFIG;
+  }
+}
+
+/* ── Render ── */
+function buildUrl(file){
+  const team = getTeam();
+  return 'ejercicios/' + file + (team ? '?equipo=' + encodeURIComponent(team) : '');
+}
+
+function renderGrid(config){
+  const grid = document.getElementById('mod-grid');
+  grid.innerHTML = '';
+
+  MODULES.forEach(m => {
+    const rawStatus = m.special ? 'special' : (config[String(m.id)] || 'locked');
+    const status = STATUS_INFO[rawStatus] || STATUS_INFO['locked'];
+    const isLocked = rawStatus === 'locked';
+
+    const card = document.createElement('div');
+    card.className = 'mod-card' + (isLocked?' locked':'') + (rawStatus==='active-now'?' active-now':'') + (m.special?' special':'');
+
+    const exercises = (!isLocked && m.exercises.length)
+      ? `<div class="mod-exercises">${m.exercises.map(e =>
+          `<a class="ex-btn" href="${buildUrl(e.file)}">📝 ${e.label}</a>`
+        ).join('')}</div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="mod-top">
+        <div class="mod-num" style="background:${m.color}">${m.id}</div>
+        <div class="mod-info">
+          <h3>${m.title}</h3>
+          <p>${m.desc}</p>
+        </div>
+      </div>
+      <div class="mod-status ${status.cls}">
+        <span class="status-dot"></span>
+        <span class="status-txt">${status.txt}</span>
+      </div>
+      ${exercises}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ── Init ── */
+(async function init(){
+  const team = getTeam();
+  if(team){
+    document.getElementById('team-display').textContent = team;
+    document.getElementById('team-modal').classList.add('hidden');
+  } else {
+    setTimeout(()=>document.getElementById('modal-team-input').focus(), 60);
+  }
+
+  const config = await fetchConfig();
+  renderGrid(config);
+})();
+</script>
+</body>
+</html>

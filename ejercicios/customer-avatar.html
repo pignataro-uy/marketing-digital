@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constructor de Customer Avatar / Buyer Persona · Marketing Digital</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --ink:#16213E;
+    --coral:#E94560;
+    --violet:#533483;
+    --green:#2E9E6B;
+    --ink-tint:#EAECF3;
+    --coral-tint:#FDEBEE;
+    --violet-tint:#EFEAF6;
+    --green-tint:#E7F5EF;
+    --paper:#FFFFFF;
+    --bg:#F4F5F8;
+    --text:#1B1F2A;
+    --muted:#6B7280;
+    --border:#E2E4EA;
+    --radius:14px;
+    --shadow:0 8px 24px rgba(22,33,62,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:Arial, "Helvetica Neue", Helvetica, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:var(--ink);
+    color:#fff;
+    padding:22px 32px;
+  }
+  .topbar-inner{
+    max-width:1320px;
+    margin:0 auto;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .topbar h1{
+    margin:0 0 4px 0;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+  .topbar p{
+    margin:0;
+    font-size:13.5px;
+    color:#C8CCDC;
+    max-width:640px;
+    line-height:1.5;
+  }
+  .topbar-badge{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:var(--coral);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{
+    max-width:1320px;
+    margin:0 auto;
+    padding:28px 32px 60px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:24px;
+  }
+
+  /* ---------- Contexto de empresa ---------- */
+  .context-card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px 24px;
+    box-shadow:var(--shadow);
+  }
+  .context-card h2{
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--ink);
+    margin:0 0 14px 0;
+    font-weight:700;
+  }
+  .context-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+
+  /* ---------- Persona tabs ---------- */
+  .persona-tabs{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .persona-tab{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:8px 8px 8px 16px;
+    cursor:pointer;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--muted);
+    transition:all .15s ease;
+  }
+  .persona-tab.active{
+    background:var(--ink);
+    color:#fff;
+    border-color:var(--ink);
+  }
+  .persona-tab .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--coral);
+    flex-shrink:0;
+  }
+  .persona-tab .remove-btn{
+    width:20px;height:20px;
+    border-radius:50%;
+    border:none;
+    background:rgba(0,0,0,0.06);
+    color:inherit;
+    font-size:12px;
+    line-height:20px;
+    text-align:center;
+    cursor:pointer;
+    padding:0;
+  }
+  .persona-tab.active .remove-btn{background:rgba(255,255,255,0.18);}
+  .add-persona-btn{
+    background:transparent;
+    border:1.5px dashed #B7BCCB;
+    color:var(--ink);
+    border-radius:999px;
+    padding:8px 18px;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .add-persona-btn:hover{border-color:var(--coral); color:var(--coral);}
+
+  /* ---------- Main grid: form + preview ---------- */
+  .main-grid{
+    display:grid;
+    grid-template-columns:minmax(380px,460px) 1fr;
+    gap:24px;
+    align-items:start;
+  }
+  @media (max-width:980px){
+    .main-grid{grid-template-columns:1fr;}
+    .context-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Form panel ---------- */
+  .form-panel{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .identity-block{
+    padding:20px 22px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .section-tabs{
+    display:flex;
+    border-bottom:1px solid var(--border);
+  }
+  .section-tab{
+    flex:1;
+    text-align:center;
+    padding:13px 6px;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:0.2px;
+    color:var(--muted);
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    background:none;
+    border-top:none;border-left:none;border-right:none;
+    font-family:inherit;
+  }
+  .section-tab .num{
+    display:block;
+    font-size:16px;
+    margin-bottom:2px;
+  }
+  .section-tab[data-section="quien"].active{color:var(--ink); border-color:var(--ink);}
+  .section-tab[data-section="que"].active{color:var(--coral); border-color:var(--coral);}
+  .section-tab[data-section="porque"].active{color:var(--violet); border-color:var(--violet);}
+  .section-tab[data-section="como"].active{color:var(--green); border-color:var(--green);}
+
+  .section-body{padding:20px 22px 24px;}
+  .section-body.hidden{display:none;}
+  .section-hint{
+    font-size:12.5px;
+    color:var(--muted);
+    margin:0 0 16px 0;
+    line-height:1.5;
+    background:var(--bg);
+    border-radius:8px;
+    padding:10px 12px;
+  }
+
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:5px;
+  }
+  .field .help{
+    display:block;
+    font-size:11.5px;
+    color:var(--muted);
+    font-weight:400;
+    margin-top:2px;
+  }
+  .field input[type=text],
+  .field textarea{
+    width:100%;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:9px 11px;
+    font-size:13.5px;
+    font-family:inherit;
+    color:var(--text);
+    resize:vertical;
+    background:#FCFCFD;
+  }
+  .field input[type=text]:focus,
+  .field textarea:focus{
+    outline:none;
+    border-color:var(--coral);
+    background:#fff;
+  }
+  .row-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+
+  .form-footer{
+    padding:16px 22px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--bg);
+    border-top:1px solid var(--border);
+  }
+  .save-status{font-size:11.5px; color:var(--muted);}
+  .reset-link{
+    font-size:12px;
+    color:var(--coral);
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-weight:700;
+    font-family:inherit;
+  }
+
+  /* ---------- Preview panel ---------- */
+  .preview-panel{position:sticky; top:20px;}
+  .preview-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .btn{
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    border-radius:8px;
+    padding:10px 16px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .btn-primary{background:var(--coral); color:#fff;}
+  .btn-primary:hover{background:#D5344F;}
+  .btn-secondary{background:#fff; color:var(--ink); border-color:var(--border);}
+  .btn-secondary:hover{border-color:var(--ink);}
+
+  .avatar-card{
+    background:var(--paper);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .avatar-head{
+    background:var(--ink);
+    color:#fff;
+    padding:28px 30px 24px;
+    display:flex;
+    gap:18px;
+    align-items:center;
+    position:relative;
+  }
+  .avatar-circle{
+    width:64px;height:64px;
+    border-radius:50%;
+    background:var(--coral);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    font-weight:700;
+    flex-shrink:0;
+    border:3px solid rgba(255,255,255,0.25);
+  }
+  .avatar-head-text h3{
+    margin:0 0 3px 0;
+    font-size:22px;
+    font-weight:700;
+  }
+  .avatar-head-text .sub{
+    margin:0;
+    font-size:12.5px;
+    color:#C8CCDC;
+    letter-spacing:0.3px;
+  }
+  .avatar-quote{
+    padding:14px 30px;
+    background:#0F172E;
+    color:#EAECF3;
+    font-size:13px;
+    font-style:italic;
+    border-top:1px solid rgba(255,255,255,0.08);
+  }
+  .avatar-quote.empty{color:#5A6180;}
+
+  .avatar-body{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  @media (max-width:640px){ .avatar-body{grid-template-columns:1fr;} }
+
+  .avatar-block{
+    padding:20px 22px;
+    border-bottom:1px solid var(--border);
+  }
+  .avatar-block:nth-child(odd){border-right:1px solid var(--border);}
+  .avatar-block:nth-last-child(-n+2){border-bottom:none;}
+  @media (max-width:640px){
+    .avatar-block:nth-child(odd){border-right:none;}
+    .avatar-block:nth-last-child(-n+2){border-bottom:1px solid var(--border);}
+    .avatar-block:last-child{border-bottom:none;}
+  }
+
+  .avatar-block .block-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .block-icon{
+    width:26px;height:26px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .block-icon svg{width:14px;height:14px;fill:#fff;}
+  .block-title{
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+  }
+  .block-1 .block-icon{background:var(--ink);} .block-1 .block-title{color:var(--ink);}
+  .block-2 .block-icon{background:var(--coral);} .block-2 .block-title{color:var(--coral);}
+  .block-3 .block-icon{background:var(--violet);} .block-3 .block-title{color:var(--violet);}
+  .block-4 .block-icon{background:var(--green);} .block-4 .block-title{color:var(--green);}
+
+  .avatar-item{margin-bottom:10px;}
+  .avatar-item:last-child{margin-bottom:0;}
+  .avatar-item .label{
+    font-size:10.5px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    margin-bottom:2px;
+  }
+  .avatar-item .value{
+    font-size:12.5px;
+    line-height:1.5;
+    color:var(--text);
+    white-space:pre-wrap;
+  }
+  .avatar-item .value.empty{color:#B8BBC6; font-style:italic;}
+
+  .avatar-footer{
+    background:var(--bg);
+    padding:12px 22px;
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:0.3px;
+  }
+
+  @media print{
+    .topbar, .context-card, .persona-tabs, .add-persona-btn, .form-panel, .preview-actions{display:none !important;}
+    body{background:#fff;}
+    .wrap{padding:0;}
+    .main-grid{display:block;}
+    .avatar-card{box-shadow:none; border:1px solid #ccc;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#C8CCDC;text-decoration:none;margin-bottom:10px;opacity:0.8;">← Portal del curso</a>
+      <div class="topbar-badge">Marketing Digital · Herramienta de clase</div>
+      <h1>Constructor de Customer Avatar / Buyer Persona</h1>
+      <p>Completá los campos para construir el Buyer Persona de tu empresa del trabajo final. Podés crear hasta 4 personas, exportarlas como imagen o imprimirlas en PDF para tu obligatorio.</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="context-card">
+    <h2>Contexto de tu empresa (trabajo final)</h2>
+    <div class="context-grid">
+      <div class="field">
+        <label for="ctx-empresa">Nombre de la empresa</label>
+        <input type="text" id="ctx-empresa" placeholder="Ej: Tienda Inglesa">
+      </div>
+      <div class="field">
+        <label for="ctx-rubro">Rubro / categoría</label>
+        <input type="text" id="ctx-rubro" placeholder="Ej: Retail y supermercados">
+      </div>
+      <div class="field">
+        <label for="ctx-producto">Producto o servicio principal</label>
+        <input type="text" id="ctx-producto" placeholder="Ej: Compra de alimentos y artículos del hogar">
+      </div>
+      <div class="field">
+        <label for="ctx-equipo">Integrantes del equipo</label>
+        <input type="text" id="ctx-equipo" placeholder="Ej: García, Martínez, Pereira">
+      </div>
+    </div>
+  </div>
+
+  <div class="persona-tabs" id="persona-tabs"></div>
+
+  <div class="main-grid">
+    <div class="form-panel">
+      <div class="identity-block">
+        <div class="field">
+          <label for="f-nombre">Nombre del Buyer Persona</label>
+          <input type="text" id="f-nombre" placeholder="Ej: Raquel Recursos Humanos" data-field="nombre">
+        </div>
+        <div class="field">
+          <label for="f-frase">Frase representativa <span class="help">— una cita textual que resuma su actitud</span></label>
+          <input type="text" id="f-frase" placeholder='Ej: "No tengo tiempo para capacitar a nuevos empleados"' data-field="frase">
+        </div>
+      </div>
+
+      <div class="section-tabs">
+        <button class="section-tab active" data-section="quien"><span class="num">1</span>Quién es</button>
+        <button class="section-tab" data-section="que"><span class="num">2</span>Qué busca</button>
+        <button class="section-tab" data-section="porque"><span class="num">3</span>Por qué</button>
+        <button class="section-tab" data-section="como"><span class="num">4</span>Cómo ayudamos</button>
+      </div>
+
+      <div class="section-body" data-section-body="quien">
+        <p class="section-hint">Datos demográficos, situación personal y laboral. Basate en entrevistas, encuestas o datos reales de tu empresa siempre que puedas.</p>
+        <div class="row-2">
+          <div class="field"><label>Edad</label><input type="text" data-field="edad" placeholder="Ej: 30 a 45 años"></div>
+          <div class="field"><label>Sexo</label><input type="text" data-field="sexo" placeholder="Ej: Femenino"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Ubicación</label><input type="text" data-field="ubicacion" placeholder="Ej: Montevideo, zona Pocitos"></div>
+          <div class="field"><label>Ingreso / clase social</label><input type="text" data-field="ingreso" placeholder="Ej: Medio-alto"></div>
+        </div>
+        <div class="field">
+          <label>Situación personal <span class="help">Estado civil, con quién vive, hijos, de quién depende económicamente</span></label>
+          <textarea rows="2" data-field="situacionPersonal" placeholder="Ej: Casada, con 2 hijos (10 y 8 años), vive con su familia"></textarea>
+        </div>
+        <div class="field">
+          <label>Ocupación y trabajo <span class="help">Puesto, empresa/sector, antigüedad, perspectivas</span></label>
+          <textarea rows="2" data-field="ocupacion" placeholder="Ej: Jefa de RR.HH., trabaja en la misma compañía hace 10 años"></textarea>
+        </div>
+        <div class="field">
+          <label>Perfil general <span class="help">Resumen breve de quién es</span></label>
+          <textarea rows="2" data-field="perfilGeneral" placeholder="Ej: Profesional exigente, organizada, referente en su equipo"></textarea>
+        </div>
+        <div class="field">
+          <label>Identificadores <span class="help">Personalidad, trato, cómo prefiere comunicarse</span></label>
+          <textarea rows="2" data-field="identificadores" placeholder="Ej: Es tranquila, prefiere recibir material impreso o por correo"></textarea>
+        </div>
+      </div>
+
+      <div class="section-body hidden" data-section-body="que">
+        <p class="section-hint">Qué objetivos persigue y qué se lo impide. Diferenciá metas personales de profesionales.</p>
+        <div class="field">
+          <label>Objetivos <span class="help">Primarios y secundarios</span></label>
+          <textarea rows="3" data-field="objetivos" placeholder="Ej: Que sus empleados estén conformes y con baja rotación"></textarea>
+        </div>
+        <div class="field">
+          <label>Retos y obstáculos <span class="help">Qué le impide alcanzar sus objetivos</span></label>
+          <textarea rows="3" data-field="retos" placeholder="Ej: Poco tiempo, poco personal de apoyo"></textarea>
+        </div>
+        <div class="field">
+          <label>Cómo lo ayuda tu producto/servicio</label>
+          <textarea rows="3" data-field="comoAyudamos" placeholder="Ej: Centraliza la información de sus empleados en un solo lugar"></textarea>
+        </div>
+      </div>
+
+      <div class="section-body hidden" data-section-body="porque">
+        <p class="section-hint">Actitud, comportamiento y objeciones reales frente a tu marca.</p>
+        <div class="field">
+          <label>Comentarios reales <span class="help">Citas textuales sobre sus retos u objetivos</span></label>
+          <textarea rows="3" data-field="comentarios" placeholder='Ej: "He tratado con integraciones muy difíciles con otros sistemas"'></textarea>
+        </div>
+        <div class="field">
+          <label>Quejas / objeciones comunes <span class="help">Por qué no compraría tu producto</span></label>
+          <textarea rows="3" data-field="quejas" placeholder="Ej: Le preocupa perder información al cambiar de sistema"></textarea>
+        </div>
+        <div class="field">
+          <label>Comportamiento online <span class="help">Dispositivos, redes, formatos de contenido que prefiere</span></label>
+          <textarea rows="3" data-field="actitudOnline" placeholder="Ej: Navega desde el celular, prefiere videos cortos e Instagram"></textarea>
+        </div>
+      </div>
+
+      <div class="section-body hidden" data-section-body="como">
+        <p class="section-hint">Cómo le hablás a este Buyer Persona en tu estrategia.</p>
+        <div class="field">
+          <label>Mensaje de marketing <span class="help">Cómo describís tu solución para este persona</span></label>
+          <textarea rows="3" data-field="mensajeMarketing" placeholder="Ej: Administración integrada e intuitiva para equipos de RR.HH."></textarea>
+        </div>
+        <div class="field">
+          <label>Mensaje de ventas <span class="help">Cómo le venderías la solución</span></label>
+          <textarea rows="3" data-field="mensajeVentas" placeholder="Ej: Base de datos que se integra a tus sistemas, con capacitación incluida"></textarea>
+        </div>
+        <div class="field">
+          <label>Canales preferidos <span class="help">Dónde y cómo lo alcanzás mejor</span></label>
+          <textarea rows="2" data-field="canales" placeholder="Ej: Email, LinkedIn, referencias de otros clientes"></textarea>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <span class="save-status" id="save-status">Los cambios se guardan automáticamente en este navegador.</span>
+        <button class="reset-link" id="reset-btn">Reiniciar todo</button>
+      </div>
+    </div>
+
+    <div class="preview-panel">
+      <div class="preview-actions">
+        <button class="btn btn-secondary" id="print-btn">Imprimir / Guardar PDF</button>
+        <button class="btn btn-primary" id="export-btn">Descargar imagen (PNG)</button>
+      </div>
+      <div class="avatar-card" id="avatar-card">
+        <div class="avatar-head">
+          <div class="avatar-circle" id="prev-initials">?</div>
+          <div class="avatar-head-text">
+            <h3 id="prev-nombre">Nombre del Buyer Persona</h3>
+            <p class="sub" id="prev-sub">Completá el formulario para ver la vista previa</p>
+          </div>
+        </div>
+        <div class="avatar-quote" id="prev-frase">Agregá una frase representativa…</div>
+        <div class="avatar-body">
+          <div class="avatar-block block-1">
+            <div class="block-head">
+              <div class="block-icon"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
+              <div class="block-title">Parte 1 · Quién</div>
+            </div>
+            <div class="avatar-item"><div class="label">Perfil general</div><div class="value" data-out="perfilGeneral"></div></div>
+            <div class="avatar-item"><div class="label">Demográfico</div><div class="value" data-out="__demografico"></div></div>
+            <div class="avatar-item"><div class="label">Situación personal</div><div class="value" data-out="situacionPersonal"></div></div>
+            <div class="avatar-item"><div class="label">Ocupación</div><div class="value" data-out="ocupacion"></div></div>
+            <div class="avatar-item"><div class="label">Identificadores</div><div class="value" data-out="identificadores"></div></div>
+          </div>
+          <div class="avatar-block block-2">
+            <div class="block-head">
+              <div class="block-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 15a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg></div>
+              <div class="block-title">Parte 2 · Qué</div>
+            </div>
+            <div class="avatar-item"><div class="label">Objetivos</div><div class="value" data-out="objetivos"></div></div>
+            <div class="avatar-item"><div class="label">Retos</div><div class="value" data-out="retos"></div></div>
+            <div class="avatar-item"><div class="label">Cómo ayudamos</div><div class="value" data-out="comoAyudamos"></div></div>
+          </div>
+          <div class="avatar-block block-3">
+            <div class="block-head">
+              <div class="block-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 011 1v11a1 1 0 01-1 1H9l-5 4v-4H4a1 1 0 01-1-1V5a1 1 0 011-1z"/></svg></div>
+              <div class="block-title">Parte 3 · Por qué</div>
+            </div>
+            <div class="avatar-item"><div class="label">Comentarios reales</div><div class="value" data-out="comentarios"></div></div>
+            <div class="avatar-item"><div class="label">Quejas comunes</div><div class="value" data-out="quejas"></div></div>
+            <div class="avatar-item"><div class="label">Comportamiento online</div><div class="value" data-out="actitudOnline"></div></div>
+          </div>
+          <div class="avatar-block block-4">
+            <div class="block-head">
+              <div class="block-icon"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9v1zm3-19a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg></div>
+              <div class="block-title">Parte 4 · Cómo</div>
+            </div>
+            <div class="avatar-item"><div class="label">Mensaje de marketing</div><div class="value" data-out="mensajeMarketing"></div></div>
+            <div class="avatar-item"><div class="label">Mensaje de ventas</div><div class="value" data-out="mensajeVentas"></div></div>
+            <div class="avatar-item"><div class="label">Canales preferidos</div><div class="value" data-out="canales"></div></div>
+          </div>
+        </div>
+        <div class="avatar-footer" id="prev-footer">Marketing Digital · Customer Avatar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = "customerAvatarBuilder_v1";
+  var FIELD_NAMES = ["nombre","frase","edad","sexo","ubicacion","ingreso","situacionPersonal",
+    "ocupacion","perfilGeneral","identificadores","objetivos","retos","comoAyudamos",
+    "comentarios","quejas","actitudOnline","mensajeMarketing","mensajeVentas","canales"];
+
+  function emptyPersona(){
+    var p = {};
+    FIELD_NAMES.forEach(function(f){ p[f] = ""; });
+    return p;
+  }
+
+  var state = {
+    context: { empresa:"", rubro:"", producto:"" },
+    personas: [emptyPersona()],
+    activeIndex: 0,
+    activeSection: "quien"
+  };
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && parsed.personas && parsed.personas.length){
+          state.context = Object.assign({empresa:"",rubro:"",producto:""}, parsed.context||{});
+          state.personas = parsed.personas.map(function(p){ return Object.assign(emptyPersona(), p); });
+          state.activeIndex = Math.min(parsed.activeIndex||0, state.personas.length-1);
+        }
+      }
+    }catch(e){ /* ignore corrupted storage */ }
+  }
+
+  var saveTimer=null;
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try{
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById("save-status").textContent = "Guardado " + new Date().toLocaleTimeString("es-UY",{hour:'2-digit',minute:'2-digit'});
+      }catch(e){
+        document.getElementById("save-status").textContent = "No se pudo guardar automáticamente en este navegador.";
+      }
+    }, 250);
+  }
+
+  function currentPersona(){ return state.personas[state.activeIndex]; }
+
+  function initials(name){
+    if(!name || !name.trim()) return "?";
+    var parts = name.trim().split(/\s+/).slice(0,2);
+    return parts.map(function(w){return w[0].toUpperCase();}).join("");
+  }
+
+  function esc(s){
+    var d = document.createElement("div");
+    d.textContent = s||"";
+    return d.innerHTML;
+  }
+
+  function renderTabs(){
+    var el = document.getElementById("persona-tabs");
+    el.innerHTML = "";
+    state.personas.forEach(function(p, i){
+      var tab = document.createElement("div");
+      tab.className = "persona-tab" + (i===state.activeIndex ? " active":"");
+      var dot = document.createElement("span");
+      dot.className="dot";
+      tab.appendChild(dot);
+      var label = document.createElement("span");
+      label.textContent = p.nombre && p.nombre.trim() ? p.nombre : "Persona " + (i+1);
+      tab.appendChild(label);
+      if(state.personas.length > 1){
+        var rm = document.createElement("button");
+        rm.className="remove-btn";
+        rm.textContent="✕";
+        rm.title="Eliminar esta persona";
+        rm.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          if(confirm("¿Eliminar a \"" + label.textContent + "\"? Esta acción no se puede deshacer.")){
+            state.personas.splice(i,1);
+            if(state.activeIndex >= state.personas.length) state.activeIndex = state.personas.length-1;
+            save(); renderAll();
+          }
+        });
+        tab.appendChild(rm);
+      }
+      tab.addEventListener("click", function(){
+        state.activeIndex = i;
+        renderAll();
+      });
+      el.appendChild(tab);
+    });
+    if(state.personas.length < 4){
+      var add = document.createElement("button");
+      add.className="add-persona-btn";
+      add.textContent="+ Agregar persona";
+      add.addEventListener("click", function(){
+        state.personas.push(emptyPersona());
+        state.activeIndex = state.personas.length-1;
+        save(); renderAll();
+      });
+      el.appendChild(add);
+    }
+  }
+
+  function renderForm(){
+    var p = currentPersona();
+    document.getElementById("f-nombre").value = p.nombre;
+    document.getElementById("f-frase").value = p.frase;
+    document.querySelectorAll("[data-field]").forEach(function(inp){
+      var f = inp.getAttribute("data-field");
+      if(f==="nombre" || f==="frase") return;
+      inp.value = p[f] || "";
+    });
+    document.querySelectorAll(".section-tab").forEach(function(t){
+      t.classList.toggle("active", t.getAttribute("data-section")===state.activeSection);
+    });
+    document.querySelectorAll("[data-section-body]").forEach(function(sec){
+      sec.classList.toggle("hidden", sec.getAttribute("data-section-body")!==state.activeSection);
+    });
+  }
+
+  function joinNonEmpty(arr, sep){
+    return arr.filter(function(v){ return v && v.trim(); }).join(sep);
+  }
+
+  function renderPreview(){
+    var p = currentPersona();
+    document.getElementById("prev-initials").textContent = initials(p.nombre);
+    document.getElementById("prev-nombre").textContent = p.nombre && p.nombre.trim() ? p.nombre : "Nombre del Buyer Persona";
+
+    var subParts = joinNonEmpty([p.ocupacion ? p.ocupacion.split("\n")[0] : "", p.edad, p.ubicacion], " · ");
+    document.getElementById("prev-sub").textContent = subParts || "Completá el formulario para ver la vista previa";
+
+    var fraseEl = document.getElementById("prev-frase");
+    if(p.frase && p.frase.trim()){
+      fraseEl.textContent = "\u201C" + p.frase.trim() + "\u201D";
+      fraseEl.classList.remove("empty");
+    } else {
+      fraseEl.textContent = "Agregá una frase representativa…";
+      fraseEl.classList.add("empty");
+    }
+
+    var demografico = joinNonEmpty([
+      p.edad ? "Edad: " + p.edad : "",
+      p.sexo ? "Sexo: " + p.sexo : "",
+      p.ubicacion ? "Ubicación: " + p.ubicacion : "",
+      p.ingreso ? "Ingreso/clase social: " + p.ingreso : ""
+    ], "\n");
+
+    var outputs = Object.assign({}, p, { __demografico: demografico });
+
+    document.querySelectorAll("[data-out]").forEach(function(el){
+      var key = el.getAttribute("data-out");
+      var val = outputs[key];
+      if(val && val.trim()){
+        el.textContent = val;
+        el.classList.remove("empty");
+      } else {
+        el.textContent = "Sin completar";
+        el.classList.add("empty");
+      }
+    });
+
+    var footerParts = joinNonEmpty(["Marketing Digital", "Customer Avatar", state.context.empresa], " · ");
+    document.getElementById("prev-footer").textContent = footerParts;
+  }
+
+  function renderAll(){
+    renderTabs();
+    renderForm();
+    renderPreview();
+  }
+
+  function bindInputs(){
+    document.getElementById("ctx-empresa").addEventListener("input", function(e){
+      state.context.empresa = e.target.value; save(); renderPreview();
+    });
+    document.getElementById("ctx-rubro").addEventListener("input", function(e){
+      state.context.rubro = e.target.value; save();
+    });
+    document.getElementById("ctx-producto").addEventListener("input", function(e){
+      state.context.producto = e.target.value; save();
+    });
+    document.getElementById("ctx-equipo").addEventListener("input", function(e){
+      state.context.equipo = e.target.value; save();
+      try{ localStorage.setItem('mkd_equipo', e.target.value); }catch{}
+    });
+
+    document.getElementById("f-nombre").addEventListener("input", function(e){
+      currentPersona().nombre = e.target.value; save(); renderPreview(); renderTabs();
+    });
+    document.getElementById("f-frase").addEventListener("input", function(e){
+      currentPersona().frase = e.target.value; save(); renderPreview();
+    });
+    document.querySelectorAll("[data-field]").forEach(function(inp){
+      var f = inp.getAttribute("data-field");
+      if(f==="nombre" || f==="frase") return;
+      inp.addEventListener("input", function(e){
+        currentPersona()[f] = e.target.value;
+        save(); renderPreview();
+      });
+    });
+
+    document.querySelectorAll(".section-tab").forEach(function(tab){
+      tab.addEventListener("click", function(){
+        state.activeSection = tab.getAttribute("data-section");
+        renderForm();
+      });
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", function(){
+      if(confirm("¿Reiniciar todos los datos (contexto y personas)? Esta acción no se puede deshacer.")){
+        state.context = { empresa:"", rubro:"", producto:"" };
+        state.personas = [emptyPersona()];
+        state.activeIndex = 0;
+        document.getElementById("ctx-empresa").value="";
+        document.getElementById("ctx-rubro").value="";
+        document.getElementById("ctx-producto").value="";
+        save(); renderAll();
+      }
+    });
+
+    document.getElementById("print-btn").addEventListener("click", function(){
+      window.print();
+    });
+
+    document.getElementById("export-btn").addEventListener("click", function(){
+      var card = document.getElementById("avatar-card");
+      var btn = document.getElementById("export-btn");
+      var originalText = btn.textContent;
+      btn.textContent = "Generando…";
+      btn.disabled = true;
+      html2canvas(card, {scale:2, backgroundColor:"#ffffff"}).then(function(canvas){
+        var link = document.createElement("a");
+        var name = (currentPersona().nombre || "buyer_persona").trim().replace(/\s+/g,"_").toLowerCase();
+        link.download = "customer_avatar_" + name + ".png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }).catch(function(){
+        alert("No se pudo generar la imagen. Probá con \"Imprimir / Guardar PDF\" como alternativa.");
+        btn.textContent = originalText;
+        btn.disabled = false;
+      });
+    });
+  }
+
+  load();
+  document.getElementById("ctx-empresa").value = state.context.empresa;
+  document.getElementById("ctx-rubro").value = state.context.rubro;
+  document.getElementById("ctx-producto").value = state.context.producto;
+
+  // Pre-fill equipo from URL param or localStorage
+  (function prefillEquipo(){
+    var params = new URLSearchParams(location.search);
+    var fromUrl = params.get('equipo');
+    var fromStorage = (function(){ try{ return localStorage.getItem('mkd_equipo')||''; }catch{ return ''; } })();
+    var equipo = fromUrl || fromStorage;
+    var el = document.getElementById('ctx-equipo');
+    if(equipo && el && !el.value) el.value = equipo;
+  })();
+
+  bindInputs();
+  renderAll();
+})();
+</script>
+
+</body>
+</html>

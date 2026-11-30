@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis de Situación y Status Digital — Ejercicio Clase 3</title>
+<style>
+  :root{
+    --ink:#16213E; --ink2:#0F3460; --coral:#E94560; --violet:#533483; --green:#2E9E6B;
+    --card:#F4F5FA; --card2:#FDEEF1; --card3:#EFEAF6; --txt:#20242E; --muted:#6B7280;
+    --ice:#C9D6F0; --border:#E5E8F0; --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--txt);
+    background:#FAFAFC;
+  }
+  header{ background:var(--ink); color:var(--white); padding:36px 24px 30px; }
+  header .eyebrow{ color:var(--coral); font-size:12px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; }
+  header h1{ margin:8px 0 6px; font-size:28px; }
+  header p{ margin:0; color:var(--ice); font-size:14px; max-width:720px; line-height:1.5;}
+  .wrap{ max-width:900px; margin:0 auto; padding:0 20px 60px; }
+  .id-card{
+    background:var(--white); border:1px solid var(--border); border-radius:12px;
+    padding:20px 22px; margin-top:-24px; box-shadow:0 4px 16px rgba(20,20,40,0.06);
+    display:grid; grid-template-columns:1fr 1fr; gap:16px;
+  }
+  @media (max-width:600px){ .id-card{ grid-template-columns:1fr; } }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  label{ font-size:12px; font-weight:bold; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+  input[type=text], input[type=number], textarea, select{
+    font-family:Arial, Helvetica, sans-serif; font-size:14px; color:var(--txt);
+    border:1px solid var(--border); border-radius:8px; padding:10px 12px; width:100%;
+    resize:vertical; background:var(--white);
+  }
+  input:focus, textarea:focus, select:focus{ outline:2px solid var(--violet); outline-offset:1px; border-color:var(--violet); }
+  section.block{ margin-top:34px; }
+  .block-head{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .num{
+    width:34px; height:34px; border-radius:50%; color:var(--white); font-weight:bold;
+    display:flex; align-items:center; justify-content:center; font-size:14px; flex:none;
+  }
+  .block-head h2{ margin:0; font-size:19px; }
+  .block-head .sub{ margin:2px 0 0; font-size:12.5px; color:var(--muted); }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:600px){ .grid2{ grid-template-columns:1fr; } }
+  .card{ background:var(--white); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .card textarea{ min-height:64px; }
+
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; border-bottom:2px solid var(--border); }
+  .tab-btn{
+    background:none; border:none; padding:10px 16px; font-family:Arial, sans-serif; font-size:13px;
+    font-weight:bold; color:var(--muted); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px;
+  }
+  .tab-btn.active{ color:var(--violet); border-bottom-color:var(--violet); }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  .row-list{ display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .kv-row{ display:grid; grid-template-columns:1fr 110px 32px; gap:8px; align-items:center; }
+  .kv-row input{ margin:0; }
+  .row-remove{
+    background:none; border:none; color:var(--coral); font-size:18px; cursor:pointer; line-height:1;
+    width:32px; height:32px; border-radius:6px;
+  }
+  .row-remove:hover{ background:var(--card2); }
+  .add-btn{
+    background:var(--card3); color:var(--violet); border:1px dashed var(--violet); border-radius:8px;
+    padding:10px 16px; font-size:13px; font-weight:bold; cursor:pointer; width:100%;
+  }
+  .add-btn:hover{ background:#E7DFF3; }
+  .add-btn.small{ width:auto; padding:8px 14px; }
+
+  .chip-list{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    padding:8px 14px; border-radius:20px; border:1px solid var(--border); background:var(--white);
+    font-size:12.5px; font-weight:bold; color:var(--muted); cursor:pointer;
+  }
+  .chip.active{ background:var(--violet); border-color:var(--violet); color:var(--white); }
+
+  .speed-block{ margin-bottom:18px; }
+  .speed-block-title{ font-size:12px; font-weight:bold; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .device-icon{ width:16px; height:16px; opacity:0.6; }
+  .gauge-row{ display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+  .gauge{ text-align:center; width:100px; }
+  .gauge-ring-wrap{ position:relative; width:88px; height:88px; margin:0 auto 8px; }
+  .gauge-ring-wrap svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .gauge-ring-wrap circle{ fill:none; stroke-width:7; }
+  .gauge-bg{ stroke:var(--card); }
+  .gauge-fill{ stroke:var(--border); transition:stroke-dasharray 0.25s, stroke 0.25s; stroke-linecap:round; }
+  input[type=number].gauge-input{
+    position:absolute; top:0; left:0; width:100%; height:100%; border:none !important; background:transparent !important;
+    text-align:center; font-size:20px; font-weight:bold; color:var(--txt); padding:0 !important; border-radius:50% !important;
+  }
+  input[type=number].gauge-input:focus{ outline:none; }
+  .gauge-label{ font-size:11px; font-weight:bold; color:var(--muted); line-height:1.25; }
+  .gauge.score-low .gauge-fill{ stroke:var(--coral); }
+  .gauge.score-mid .gauge-fill{ stroke:#E3A857; }
+  .gauge.score-high .gauge-fill{ stroke:var(--green); }
+  .agentic-gauge{ width:100px; text-align:center; }
+  .agentic-box{
+    width:88px; height:88px; margin:0 auto 8px; border-radius:14px; background:var(--card);
+    display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border);
+  }
+  .agentic-box .sq{ width:12px; height:12px; background:#E3A857; border-radius:3px; flex:none; }
+  .agentic-inputs{ display:flex; align-items:center; gap:2px; font-size:18px; font-weight:bold; color:var(--txt); }
+  .agentic-inputs input[type=number]{
+    width:32px; border:none !important; background:transparent !important; text-align:center; font-size:18px; font-weight:bold;
+    color:var(--txt); padding:0 !important;
+  }
+  .agentic-inputs input[type=number]:focus{ outline:none; }
+
+  .platform-row{ display:grid; grid-template-columns:130px 1fr 110px 32px; gap:8px; align-items:center; }
+  @media (max-width:640px){ .platform-row{ grid-template-columns:1fr; } }
+
+  .posts-table{ width:100%; border-collapse:collapse; margin-bottom:10px; }
+  .posts-table th{ font-size:10.5px; text-transform:uppercase; letter-spacing:0.4px; color:var(--muted); text-align:left; padding:6px 8px; }
+  .posts-table td{ padding:5px 8px; }
+  .posts-table input[type=number]{ padding:7px 8px; font-size:13px; }
+  .posts-table .er-cell{ font-weight:bold; color:var(--violet); font-size:13px; white-space:nowrap; }
+  .er-summary{
+    display:flex; align-items:center; gap:18px; background:var(--card3); border-radius:10px; padding:16px 20px; margin-top:6px;
+  }
+  .er-summary .big{ font-size:30px; font-weight:bold; color:var(--violet); }
+  .er-summary .lbl{ font-size:12px; color:var(--muted); max-width:360px; line-height:1.4; }
+
+  .competitor{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; position:relative; }
+  .competitor .field{ margin-bottom:10px; }
+  .competitor .field:last-child{ margin-bottom:0; }
+  .remove-btn{ position:absolute; top:12px; right:12px; background:none; border:none; color:var(--coral); font-size:12px; font-weight:bold; cursor:pointer; text-decoration:underline; }
+
+  .actions{ margin-top:40px; display:flex; gap:12px; flex-wrap:wrap; }
+  .btn{ border:none; border-radius:10px; padding:14px 22px; font-size:14px; font-weight:bold; cursor:pointer; font-family:Arial, sans-serif; }
+  .btn-primary{ background:var(--coral); color:var(--white); }
+  .btn-primary:hover{ background:#D63A50; }
+  .btn-secondary{ background:var(--white); color:var(--ink); border:1px solid var(--border); }
+  .btn-secondary:hover{ background:var(--card); }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+
+  #results{ margin-top:44px; display:none; }
+  #results.show{ display:block; }
+  .results-head{ background:var(--ink); color:var(--white); border-radius:12px 12px 0 0; padding:18px 22px; }
+  .results-head h2{ margin:0 0 4px; font-size:19px; }
+  .results-head p{ margin:0; font-size:12.5px; color:var(--ice); }
+  table.rtable{ width:100%; border-collapse:collapse; background:var(--white); }
+  table.rtable th, table.rtable td{ text-align:left; padding:10px 14px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:top; }
+  table.rtable th{ background:var(--card); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); }
+  table.rtable tr:last-child td{ border-bottom:none; }
+  .tag{ display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:bold; color:var(--white); white-space:nowrap; }
+
+  .oa-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px; }
+  @media (max-width:600px){ .oa-grid{ grid-template-columns:1fr; } }
+  .oa-card{ border-radius:12px; padding:18px; color:var(--white); }
+  .oa-card.op{ background:var(--green); }
+  .oa-card.am{ background:var(--coral); }
+  .oa-card h3{ margin:0 0 8px; font-size:14px; }
+  .oa-card ul{ margin:0; padding-left:18px; font-size:13px; line-height:1.5; }
+
+  .empty-note{ padding:24px; text-align:center; color:var(--muted); font-size:13px; background:var(--white); }
+  footer{ text-align:center; padding:30px 20px 50px; color:var(--muted); font-size:11.5px; }
+
+  @media print{
+    .actions, .add-btn, .remove-btn, .row-remove, .tabs, header .eyebrow { display:none !important; }
+    .tab-panel{ display:block !important; }
+    body{ background:white; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap" style="padding:0;">
+    <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ice);text-decoration:none;margin-bottom:12px;opacity:0.8;">← Portal del curso</a>
+    <div class="eyebrow">Marketing Digital para los Negocios · Clase 3 · Eje 3</div>
+    <h1>Análisis de Situación y Status Digital</h1>
+    <p>Completá cada sección con los hallazgos de tu equipo. Al final vas a poder generar una tabla resumen con todo lo relevado — la base de tu Parcial 3.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="id-card">
+    <div class="field">
+      <label for="empresa">Empresa / marca elegida</label>
+      <input type="text" id="empresa" placeholder="Ej: Culto Café">
+    </div>
+    <div class="field">
+      <label for="equipo">Integrantes del equipo</label>
+      <input type="text" id="equipo" placeholder="Nombres del equipo">
+    </div>
+  </div>
+
+  <!-- 1. TENDENCIAS -->
+  <section class="block">
+    <div class="block-head">
+      <div class="num" style="background:var(--ink2)">1</div>
+      <div>
+        <h2>Tendencias que impactan al sector</h2>
+        <p class="sub">Incluí las tendencias 2026 (IA/GEO, privacidad, social commerce) donde corresponda.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card field">
+        <label for="t-cultural">Culturales y sociales</label>
+        <textarea id="t-cultural" placeholder="¿Qué tendencia cultural o social impacta al sector?"></textarea>
+      </div>
+      <div class="card field">
+        <label for="t-politica">Políticas y regulatorias</label>
+        <textarea id="t-politica" placeholder="Ej: fin de cookies de terceros, regulación de IA o privacidad"></textarea>
+      </div>
+      <div class="card field">
+        <label for="t-economica">Económicas</label>
+        <textarea id="t-economica" placeholder="¿Qué tendencia económica impacta al sector?"></textarea>
+      </div>
+      <div class="card field">
+        <label for="t-tecnologica">Tecnológicas (incluye IA generativa y GEO)</label>
+        <textarea id="t-tecnologica" placeholder="Ej: búsqueda conversacional, IA aplicada al sector"></textarea>
+      </div>
+      <div class="card field" style="grid-column:1/-1">
+        <label for="t-sector">Del propio sector, su dinámica</label>
+        <textarea id="t-sector" placeholder="¿Qué está cambiando en la dinámica propia del sector?"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. STATUS DIGITAL PROPIO -->
+  <section class="block">
+    <div class="block-head">
+      <div class="num" style="background:var(--violet)">2</div>
+      <div>
+        <h2>Status digital propio</h2>
+        <p class="sub">Diagnóstico de cómo está trabajando la marca su canal digital hoy.</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-sitio" type="button">Sitio web</button>
+      <button class="tab-btn" data-tab="tab-redes" type="button">Redes sociales</button>
+      <button class="tab-btn" data-tab="tab-geo" type="button">Visibilidad IA</button>
+      <button class="tab-btn" data-tab="tab-data" type="button">First-Party Data</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-sitio">
+      <div class="card field" style="margin-bottom:16px;">
+        <label for="s-apertura">Apertura — evaluación general del sitio</label>
+        <textarea id="s-apertura" placeholder="Primera impresión: diseño, claridad de la propuesta, navegación..."></textarea>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <label style="margin-bottom:10px; display:block;">Posicionamiento SEO — palabras clave buscadas y posición</label>
+        <div id="seo-list" class="row-list"></div>
+        <button class="add-btn small" id="add-keyword" type="button">+ Agregar palabra clave</button>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <label style="margin-bottom:10px; display:block;">Tipos de contenido presentes en el sitio</label>
+        <div class="chip-list" id="content-chips">
+          <button class="chip" type="button" data-value="Blog / artículos">Blog / artículos</button>
+          <button class="chip" type="button" data-value="Video">Video</button>
+          <button class="chip" type="button" data-value="Infografía">Infografía</button>
+          <button class="chip" type="button" data-value="Podcast">Podcast</button>
+          <button class="chip" type="button" data-value="Guías / Ebooks">Guías / Ebooks</button>
+          <button class="chip" type="button" data-value="Casos de éxito">Casos de éxito</button>
+          <button class="chip" type="button" data-value="Newsletter">Newsletter</button>
+          <button class="chip" type="button" data-value="Otro">Otro</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label style="margin-bottom:4px; display:block;">Test de velocidad — Google PageSpeed Insights</label>
+        <p style="font-size:11.5px; color:var(--muted); margin:0 0 16px;">Corran el test en <strong>pagespeed.web.dev</strong> con la URL del sitio, y carguen acá los resultados — para Mobile y para Desktop.</p>
+
+        <div class="speed-block">
+          <div class="speed-block-title">📱 Resultado Mobile</div>
+          <div class="gauge-row" id="gauges-mobile"></div>
+        </div>
+
+        <div class="speed-block" style="margin-bottom:0;">
+          <div class="speed-block-title">💻 Resultado Desktop</div>
+          <div class="gauge-row" id="gauges-desktop"></div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label for="s-speed-notes">Observaciones (Core Web Vitals, LCP, CLS, etc.)</label>
+          <textarea id="s-speed-notes" placeholder="Notas sobre el resultado del test"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-redes">
+      <div class="card" style="margin-bottom:16px;">
+        <label style="margin-bottom:10px; display:block;">Presencia por red</label>
+        <div id="platform-list" class="row-list"></div>
+        <button class="add-btn small" id="add-platform" type="button">+ Agregar red</button>
+      </div>
+
+
+      <div class="card">
+        <label style="margin-bottom:10px; display:block;">Cálculo de Engagement Rate — analizá una red por vez</label>
+        <div class="grid2" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="er-red">Red a analizar</label>
+            <select id="er-red">
+              <option>Instagram</option>
+              <option>TikTok</option>
+              <option>Facebook</option>
+              <option>YouTube</option>
+              <option>LinkedIn</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="er-followers">Seguidores de esta red</label>
+            <input type="number" id="er-followers" min="0" placeholder="Ej: 3200">
+          </div>
+        </div>
+        <table class="posts-table" id="posts-table">
+          <thead>
+            <tr>
+              <th style="width:14%">Posteo</th>
+              <th>Me gusta</th>
+              <th>Comentarios</th>
+              <th>Compartidos</th>
+              <th style="width:16%">ER del posteo</th>
+            </tr>
+          </thead>
+          <tbody id="posts-tbody"></tbody>
+        </table>
+        <button class="add-btn small" id="add-post" type="button" style="margin-bottom:14px;">+ Agregar posteo</button>
+        <div class="er-summary">
+          <div class="big" id="er-average">—</div>
+          <div class="lbl">Engagement rate promedio, calculado como (Me gusta + Comentarios + Compartidos) / Seguidores, sobre los posteos cargados.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-geo">
+      <div class="card field">
+        <label for="s-geo">Visibilidad en IA (GEO) — nuevo 2026</label>
+        <textarea id="s-geo" style="min-height:120px" placeholder="¿Aparece la marca al preguntarle a ChatGPT o Gemini sobre la categoría? ¿Es recomendada?"></textarea>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-data">
+      <div class="card field">
+        <label for="s-data">First-party data — nuevo 2026</label>
+        <textarea id="s-data" style="min-height:120px" placeholder="¿Qué datos propios recopila hoy la marca: registro, CRM, comportamiento en el sitio?"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. COMPETENCIA -->
+  <section class="block">
+    <div class="block-head">
+      <div class="num" style="background:var(--coral)">3</div>
+      <div>
+        <h2>Análisis de competencia</h2>
+        <p class="sub">Agregá uno o más competidores directos o indirectos.</p>
+      </div>
+    </div>
+    <div id="competitors-list"></div>
+    <button class="add-btn" id="add-competitor" type="button">+ Agregar competidor</button>
+  </section>
+
+  <!-- 4. RESULTADO -->
+  <section class="block">
+    <div class="block-head">
+      <div class="num" style="background:var(--green)">4</div>
+      <div>
+        <h2>El resultado</h2>
+        <p class="sub">¿Qué oportunidades puedo aprovechar? ¿Qué amenazas debo mitigar?</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card field">
+        <label for="oportunidades">Oportunidades (una por línea)</label>
+        <textarea id="oportunidades" style="min-height:100px" placeholder="Ej: la marca no tiene presencia en TikTok todavía"></textarea>
+      </div>
+      <div class="card field">
+        <label for="amenazas">Amenazas (una por línea)</label>
+        <textarea id="amenazas" style="min-height:100px" placeholder="Ej: un competidor domina la búsqueda en IA de la categoría"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="generate-btn" type="button">Generar tabla de hallazgos</button>
+    <button class="btn btn-secondary" id="csv-btn" type="button" disabled>Descargar CSV</button>
+    <button class="btn btn-secondary" id="print-btn" type="button" disabled>Imprimir / Guardar PDF</button>
+  </div>
+
+  <div id="results">
+    <div class="results-head">
+      <h2 id="results-title">Tabla de hallazgos</h2>
+      <p>Análisis de Situación y Status Digital · Marketing Digital para los Negocios</p>
+    </div>
+    <table class="rtable" id="results-table">
+      <thead>
+        <tr><th style="width:16%">Eje</th><th style="width:22%">Categoría</th><th>Hallazgo</th></tr>
+      </thead>
+      <tbody id="results-body"></tbody>
+    </table>
+    <div id="oa-section" class="oa-grid"></div>
+  </div>
+</div>
+
+<footer>Marketing Digital para los Negocios · Clase 3 · Docente: Carlos Pignataro</footer>
+
+<script>
+  const EJE_COLORS = {
+    "Tendencias": "#0F3460",
+    "Sitio web": "#533483",
+    "Redes sociales": "#533483",
+    "Status digital propio": "#533483",
+    "Competencia": "#E94560",
+  };
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('#content-chips .chip').forEach((chip) => {
+    chip.addEventListener('click', () => chip.classList.toggle('active'));
+  });
+
+  /* ---------- PageSpeed gauges ---------- */
+  const GAUGE_R = 34;
+  const GAUGE_C = 2 * Math.PI * GAUGE_R;
+  const GAUGE_METRICS = [
+    { key: 'rendimiento', label: 'Rendimiento' },
+    { key: 'accesibilidad', label: 'Accesibilidad' },
+    { key: 'practicas', label: 'Prácticas\nrecomendadas' },
+    { key: 'seo', label: 'SEO' },
+  ];
+
+  function scoreClass(v) {
+    if (v >= 90) return 'score-high';
+    if (v >= 50) return 'score-mid';
+    return 'score-low';
+  }
+
+  function buildGaugeRow(containerId, device) {
+    const container = document.getElementById(containerId);
+    GAUGE_METRICS.forEach((m) => {
+      const id = `${device}-${m.key}`;
+      const wrap = document.createElement('div');
+      wrap.className = 'gauge';
+      wrap.id = `gauge-${id}`;
+      wrap.innerHTML = `
+        <div class="gauge-ring-wrap">
+          <svg viewBox="0 0 80 80">
+            <circle class="gauge-bg" cx="40" cy="40" r="${GAUGE_R}"></circle>
+            <circle class="gauge-fill" id="fill-${id}" cx="40" cy="40" r="${GAUGE_R}" stroke-dasharray="0 ${GAUGE_C.toFixed(1)}"></circle>
+          </svg>
+          <input type="number" class="gauge-input" id="score-${id}" min="0" max="100" placeholder="—">
+        </div>
+        <div class="gauge-label">${m.label.replace('\n', '<br>')}</div>
+      `;
+      container.appendChild(wrap);
+      const input = wrap.querySelector('input');
+      input.addEventListener('input', () => updateGauge(id));
+    });
+
+    // Navegación agéntica — fraction badge, e.g. 2/3
+    const agWrap = document.createElement('div');
+    agWrap.className = 'agentic-gauge';
+    agWrap.id = `gauge-${device}-agentica`;
+    agWrap.innerHTML = `
+      <div class="agentic-box">
+        <span class="sq"></span>
+        <div class="agentic-inputs">
+          <input type="number" id="score-${device}-agentica" min="0" max="3" placeholder="–">
+          <span>/3</span>
+        </div>
+      </div>
+      <div class="gauge-label">Navegación<br>agéntica</div>
+    `;
+    container.appendChild(agWrap);
+  }
+
+  function updateGauge(id) {
+    const input = document.getElementById(`score-${id}`);
+    const fill = document.getElementById(`fill-${id}`);
+    const wrap = document.getElementById(`gauge-${id}`);
+    let v = parseFloat(input.value);
+    if (isNaN(v)) v = 0;
+    v = Math.max(0, Math.min(100, v));
+    const filled = (v / 100) * GAUGE_C;
+    fill.setAttribute('stroke-dasharray', `${filled.toFixed(1)} ${GAUGE_C.toFixed(1)}`);
+    wrap.classList.remove('score-low', 'score-mid', 'score-high');
+    if (input.value !== '') wrap.classList.add(scoreClass(v));
+  }
+
+  buildGaugeRow('gauges-mobile', 'mobile');
+  buildGaugeRow('gauges-desktop', 'desktop');
+
+  function addKeywordRow(keyword = '', pos = '') {
+    const row = document.createElement('div');
+    row.className = 'kv-row';
+    row.innerHTML = `
+      <input type="text" class="kw-term" placeholder="Palabra clave">
+      <input type="number" class="kw-pos" placeholder="Posición" min="1">
+      <button class="row-remove" type="button" onclick="this.parentElement.remove()">×</button>
+    `;
+    row.querySelector('.kw-term').value = keyword;
+    row.querySelector('.kw-pos').value = pos;
+    document.getElementById('seo-list').appendChild(row);
+  }
+  document.getElementById('add-keyword').addEventListener('click', () => addKeywordRow());
+  addKeywordRow(); addKeywordRow();
+
+
+  const PLATFORM_OPTIONS = ['Instagram', 'TikTok', 'Facebook', 'YouTube', 'LinkedIn', 'Otro'];
+  function addPlatformRow(platform = 'Instagram') {
+    const row = document.createElement('div');
+    row.className = 'platform-row';
+    const options = PLATFORM_OPTIONS.map(p => `<option ${p === platform ? 'selected' : ''}>${p}</option>`).join('');
+    row.innerHTML = `
+      <select class="pf-platform">${options}</select>
+      <input type="text" class="pf-handle" placeholder="Usuario / handle">
+      <input type="number" class="pf-followers" placeholder="Seguidores" min="0">
+      <button class="row-remove" type="button" onclick="this.parentElement.remove()">×</button>
+    `;
+    document.getElementById('platform-list').appendChild(row);
+  }
+  document.getElementById('add-platform').addEventListener('click', () => addPlatformRow());
+  addPlatformRow('Instagram');
+
+  let postCount = 0;
+  function addPostRow() {
+    postCount++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>#${postCount}</td>
+      <td><input type="number" class="post-likes" min="0" placeholder="0"></td>
+      <td><input type="number" class="post-comments" min="0" placeholder="0"></td>
+      <td><input type="number" class="post-shares" min="0" placeholder="0"></td>
+      <td class="er-cell">—</td>
+    `;
+    document.getElementById('posts-tbody').appendChild(tr);
+    tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalcEngagement));
+  }
+  document.getElementById('add-post').addEventListener('click', addPostRow);
+  for (let i = 0; i < 5; i++) addPostRow();
+
+  document.getElementById('er-followers').addEventListener('input', recalcEngagement);
+
+  function recalcEngagement() {
+    const followers = parseFloat(document.getElementById('er-followers').value) || 0;
+    const rows = document.querySelectorAll('#posts-tbody tr');
+    let sumER = 0, countValid = 0;
+    rows.forEach((row) => {
+      const likesInput = row.querySelector('.post-likes');
+      const commentsInput = row.querySelector('.post-comments');
+      const sharesInput = row.querySelector('.post-shares');
+      const likes = parseFloat(likesInput.value) || 0;
+      const comments = parseFloat(commentsInput.value) || 0;
+      const shares = parseFloat(sharesInput.value) || 0;
+      const cell = row.querySelector('.er-cell');
+      const hasData = likesInput.value !== '' || commentsInput.value !== '' || sharesInput.value !== '';
+      if (followers > 0 && hasData) {
+        const er = ((likes + comments + shares) / followers) * 100;
+        cell.textContent = er.toFixed(2) + '%';
+        sumER += er; countValid++;
+      } else {
+        cell.textContent = '—';
+      }
+    });
+    const avgEl = document.getElementById('er-average');
+    avgEl.textContent = countValid > 0 ? (sumER / countValid).toFixed(2) + '%' : '—';
+  }
+
+  let competitorCount = 0;
+  function addCompetitor(){
+    competitorCount++;
+    const div = document.createElement('div');
+    div.className = 'competitor';
+    div.innerHTML = `
+      <button class="remove-btn" type="button" onclick="this.parentElement.remove()">Quitar</button>
+      <div class="field">
+        <label>Nombre del competidor</label>
+        <input type="text" class="c-nombre" placeholder="Ej: Café Bonjour">
+      </div>
+      <div class="field">
+        <label>Posicionamiento y propuesta de valor</label>
+        <textarea class="c-posicionamiento" placeholder="¿Qué comunica y qué ofrece que lo diferencia?"></textarea>
+      </div>
+      <div class="field">
+        <label>Fortalezas y debilidades</label>
+        <textarea class="c-fortalezas" placeholder="Frente a nuestra marca, ¿en qué es más fuerte o más débil?"></textarea>
+      </div>
+    `;
+    document.getElementById('competitors-list').appendChild(div);
+  }
+  document.getElementById('add-competitor').addEventListener('click', addCompetitor);
+  addCompetitor();
+
+  function val(id){ return document.getElementById(id).value.trim(); }
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML.replace(/\n/g, '<br>');
+  }
+
+  function generateTable(){
+    const rows = [];
+
+    const tendencias = [
+      ["Culturales y sociales", val('t-cultural')],
+      ["Políticas y regulatorias", val('t-politica')],
+      ["Económicas", val('t-economica')],
+      ["Tecnológicas (IA / GEO)", val('t-tecnologica')],
+      ["Del propio sector", val('t-sector')],
+    ];
+    tendencias.forEach(([cat, texto]) => { if (texto) rows.push(["Tendencias", cat, texto]); });
+
+    if (val('s-apertura')) rows.push(["Sitio web", "Apertura", val('s-apertura')]);
+    const keywords = [];
+    document.querySelectorAll('#seo-list .kv-row').forEach((r) => {
+      const term = r.querySelector('.kw-term').value.trim();
+      const pos = r.querySelector('.kw-pos').value.trim();
+      if (term) keywords.push(term + (pos ? ` (posición ${pos})` : ''));
+    });
+    if (keywords.length) rows.push(["Sitio web", "Posicionamiento SEO", keywords.join('; ')]);
+    const chips = Array.from(document.querySelectorAll('#content-chips .chip.active')).map(c => c.dataset.value);
+    if (chips.length) rows.push(["Sitio web", "Tipos de contenido", chips.join(', ')]);
+
+    function readGaugeSummary(device, deviceLabel) {
+      const parts = [];
+      GAUGE_METRICS.forEach((m) => {
+        const v = val(`score-${device}-${m.key}`);
+        if (v !== '') parts.push(`${m.label.replace('\n', ' ')}: ${v}`);
+      });
+      const ag = val(`score-${device}-agentica`);
+      if (ag !== '') parts.push(`Navegación agéntica: ${ag}/3`);
+      return parts.length ? `${deviceLabel} — ${parts.join(' · ')}` : '';
+    }
+    const speedNotes = val('s-speed-notes');
+    const mobileSummary = readGaugeSummary('mobile', 'Mobile');
+    const desktopSummary = readGaugeSummary('desktop', 'Desktop');
+    if (mobileSummary || desktopSummary || speedNotes) {
+      let txt = [];
+      if (mobileSummary) txt.push(mobileSummary);
+      if (desktopSummary) txt.push(desktopSummary);
+      if (speedNotes) txt.push(speedNotes);
+      rows.push(["Sitio web", "Test de velocidad (PageSpeed)", txt.join(' | ')]);
+    }
+
+    const platforms = [];
+    document.querySelectorAll('#platform-list .platform-row').forEach((r) => {
+      const platform = r.querySelector('.pf-platform').value;
+      const handle = r.querySelector('.pf-handle').value.trim();
+      const followers = r.querySelector('.pf-followers').value.trim();
+      if (handle || followers) {
+        platforms.push(`${platform}${handle ? ' — ' + handle : ''}${followers ? ' (' + followers + ' seguidores)' : ''}`);
+      }
+    });
+    if (platforms.length) rows.push(["Redes sociales", "Presencia por red", platforms.join('; ')]);
+
+    const erFollowers = val('er-followers');
+    const erAvg = document.getElementById('er-average').textContent;
+    const validPosts = Array.from(document.querySelectorAll('#posts-tbody tr')).filter(r => r.querySelector('.er-cell').textContent !== '—').length;
+    if (erFollowers && validPosts > 0) {
+      rows.push(["Redes sociales", `Engagement rate — ${document.getElementById('er-red').value}`, `${erAvg} promedio sobre ${validPosts} posteo(s), con ${erFollowers} seguidores.`]);
+    }
+
+    if (val('s-geo')) rows.push(["Status digital propio", "Visibilidad en IA (GEO)", val('s-geo')]);
+    if (val('s-data')) rows.push(["Status digital propio", "First-party data", val('s-data')]);
+
+    document.querySelectorAll('#competitors-list .competitor').forEach((el) => {
+      const nombre = el.querySelector('.c-nombre').value.trim() || 'Competidor';
+      const pos = el.querySelector('.c-posicionamiento').value.trim();
+      const fort = el.querySelector('.c-fortalezas').value.trim();
+      if (pos) rows.push(["Competencia", nombre + " — posicionamiento", pos]);
+      if (fort) rows.push(["Competencia", nombre + " — fortalezas/debilidades", fort]);
+    });
+
+    const tbody = document.getElementById('results-body');
+    tbody.innerHTML = '';
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" class="empty-note">Todavía no completaste ningún campo. Volvé al formulario y sumá tus hallazgos.</td></tr>';
+    } else {
+      rows.forEach(([eje, cat, texto]) => {
+        const tr = document.createElement('tr');
+        const color = EJE_COLORS[eje] || '#6B7280';
+        tr.innerHTML = `<td><span class="tag" style="background:${color}">${eje}</span></td><td><strong>${escapeHtml(cat)}</strong></td><td>${escapeHtml(texto)}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const empresa = val('empresa');
+    document.getElementById('results-title').textContent = empresa ? `Tabla de hallazgos — ${empresa}` : 'Tabla de hallazgos';
+
+    const oaSection = document.getElementById('oa-section');
+    oaSection.innerHTML = '';
+    const op = val('oportunidades');
+    const am = val('amenazas');
+    if (op || am) {
+      const opList = op.split('\n').map(s => s.trim()).filter(Boolean);
+      const amList = am.split('\n').map(s => s.trim()).filter(Boolean);
+      oaSection.innerHTML = `
+        <div class="oa-card op">
+          <h3>Oportunidades</h3>
+          <ul>${opList.map(i => `<li>${escapeHtml(i)}</li>`).join('') || '<li>—</li>'}</ul>
+        </div>
+        <div class="oa-card am">
+          <h3>Amenazas</h3>
+          <ul>${amList.map(i => `<li>${escapeHtml(i)}</li>`).join('') || '<li>—</li>'}</ul>
+        </div>`;
+    }
+
+    document.getElementById('results').classList.add('show');
+    document.getElementById('csv-btn').disabled = rows.length === 0;
+    document.getElementById('print-btn').disabled = rows.length === 0;
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    window._lastRows = rows;
+    window._lastOp = op ? op.split('\n').map(s=>s.trim()).filter(Boolean) : [];
+    window._lastAm = am ? am.split('\n').map(s=>s.trim()).filter(Boolean) : [];
+  }
+
+  function downloadCSV(){
+    const empresa = val('empresa') || 'empresa';
+    let csv = 'Eje,Categoria,Hallazgo\n';
+    (window._lastRows || []).forEach(([eje, cat, texto]) => {
+      const clean = (s) => '"' + String(s).replace(/"/g, '""').replace(/\n/g, ' ') + '"';
+      csv += [clean(eje), clean(cat), clean(texto)].join(',') + '\n';
+    });
+    (window._lastOp || []).forEach(o => { csv += `"Resultado","Oportunidad","${o.replace(/"/g,'""')}"\n`; });
+    (window._lastAm || []).forEach(a => { csv += `"Resultado","Amenaza","${a.replace(/"/g,'""')}"\n`; });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analisis-situacion-${empresa.toLowerCase().replace(/\s+/g,'-')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('generate-btn').addEventListener('click', generateTable);
+  document.getElementById('csv-btn').addEventListener('click', downloadCSV);
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+
+  // Pre-fill team name from URL param or localStorage
+  (function prefillEquipo(){
+    const params = new URLSearchParams(location.search);
+    const fromUrl = params.get('equipo');
+    const fromStorage = (function(){ try{ return localStorage.getItem('mkd_equipo')||''; }catch{ return ''; } })();
+    const equipo = fromUrl || fromStorage;
+    if(equipo){
+      const el = document.getElementById('equipo');
+      if(el && !el.value) el.value = equipo;
+    }
+  })();
+</script>
+
+</body>
+</html>
