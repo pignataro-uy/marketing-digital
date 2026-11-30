@@ -887,14 +887,16 @@
   document.getElementById("ctx-rubro").value = state.context.rubro;
   document.getElementById("ctx-producto").value = state.context.producto;
 
-  // Pre-fill equipo from URL param or localStorage
-  (function prefillEquipo(){
+  // Pre-fill equipo + empresa from URL params or localStorage
+  (function prefill(){
     var params = new URLSearchParams(location.search);
-    var fromUrl = params.get('equipo');
-    var fromStorage = (function(){ try{ return localStorage.getItem('mkd_equipo')||''; }catch{ return ''; } })();
-    var equipo = fromUrl || fromStorage;
-    var el = document.getElementById('ctx-equipo');
-    if(equipo && el && !el.value) el.value = equipo;
+    function ls(k){ try{ return localStorage.getItem(k)||''; }catch{ return ''; } }
+    var equipo  = params.get('equipo')  || ls('mkd_equipo');
+    var empresa = params.get('empresa') || ls('mkd_empresa');
+    var elEq = document.getElementById('ctx-equipo');
+    var elEm = document.getElementById('ctx-empresa');
+    if(equipo  && elEq && !elEq.value) elEq.value = equipo;
+    if(empresa && elEm && !elEm.value) elEm.value = empresa;
   })();
 
   bindInputs();

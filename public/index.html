@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Marketing Digital para los Negocios</title>
+<title>Marketing Digital 2027</title>
 <style>
 :root {
   --ink:#16213E; --ink2:#0F3460; --coral:#E94560; --violet:#533483; --green:#2E9E6B;
@@ -18,32 +18,41 @@ body{margin:0;font-family:Arial,"Helvetica Neue",sans-serif;background:var(--bg)
 .modal-overlay{
   position:fixed;inset:0;background:rgba(10,16,40,0.72);
   display:flex;align-items:center;justify-content:center;
-  z-index:100;padding:20px;
+  z-index:100;padding:20px;overflow-y:auto;
 }
 .modal-overlay.hidden{display:none;}
 .modal-box{
   background:var(--surface);border-radius:16px;
-  padding:32px 28px;max-width:460px;width:100%;
+  padding:32px 28px;max-width:480px;width:100%;
   box-shadow:0 24px 64px rgba(10,16,40,0.3);
 }
 .modal-box .eyebrow{
   font-size:11px;font-weight:700;letter-spacing:1.5px;
   text-transform:uppercase;color:var(--coral);margin-bottom:10px;
 }
-.modal-box h2{margin:0 0 10px;font-size:22px;}
+.modal-box h2{margin:0 0 8px;font-size:22px;}
 .modal-box p{margin:0 0 20px;font-size:13.5px;color:var(--muted);line-height:1.6;}
-.modal-box label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;}
-.modal-box input{
+.modal-box label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;margin-top:14px;}
+.modal-box label:first-of-type{margin-top:0;}
+.modal-box input,.modal-box select{
   width:100%;border:1px solid var(--border);border-radius:8px;
   padding:11px 13px;font-size:14px;font-family:Arial,sans-serif;
-  color:var(--txt);margin-bottom:6px;
+  color:var(--txt);margin-bottom:4px;background:#fff;
 }
-.modal-box input:focus{outline:2px solid var(--violet);border-color:var(--violet);}
-.modal-error{font-size:12px;color:var(--coral);min-height:18px;margin-bottom:12px;}
+.modal-box input:focus,.modal-box select:focus{outline:2px solid var(--violet);border-color:var(--violet);}
+.tipo-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px;}
+.tipo-chip{
+  font-size:12px;font-weight:600;padding:6px 12px;border-radius:20px;
+  border:1.5px solid var(--border);cursor:pointer;background:#fff;
+  font-family:Arial,sans-serif;color:var(--txt);transition:all .15s;
+}
+.tipo-chip.selected{background:var(--violet);border-color:var(--violet);color:#fff;}
+.modal-divider{border:none;border-top:1px solid var(--border);margin:20px 0;}
+.modal-error{font-size:12px;color:var(--coral);min-height:18px;margin-bottom:10px;}
 .modal-btn{
   width:100%;background:var(--coral);color:#fff;border:none;
   border-radius:10px;padding:14px;font-size:15px;font-weight:700;
-  font-family:Arial,sans-serif;cursor:pointer;
+  font-family:Arial,sans-serif;cursor:pointer;margin-top:4px;
 }
 .modal-btn:hover{background:#d53c54;}
 
@@ -66,7 +75,10 @@ header .sub{margin:0;font-size:13px;color:var(--ice);}
 }
 .team-bar-inner{max-width:1100px;margin:0 auto;width:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .team-label{font-size:11.5px;font-weight:700;color:var(--ice);white-space:nowrap;}
-.team-name{font-size:13.5px;color:#fff;font-weight:600;flex:1;}
+.team-name{font-size:13.5px;color:#fff;font-weight:600;}
+.team-sep{color:rgba(255,255,255,0.3);margin:0 4px;}
+.empresa-name{font-size:13.5px;color:var(--ice);font-style:italic;}
+.team-info-wrap{flex:1;display:flex;align-items:center;gap:0;flex-wrap:wrap;min-width:0;}
 .team-change{
   font-size:12px;color:var(--ice);background:none;border:1px solid rgba(255,255,255,0.2);
   border-radius:6px;padding:5px 11px;cursor:pointer;font-family:Arial,sans-serif;white-space:nowrap;
@@ -134,11 +146,28 @@ footer{text-align:center;padding:28px 20px 48px;color:var(--muted);font-size:11.
 <!-- ── Team modal ── -->
 <div class="modal-overlay" id="team-modal">
   <div class="modal-box">
-    <div class="eyebrow">Marketing Digital para los Negocios</div>
-    <h2>Ingresá tu equipo</h2>
-    <p>Antes de comenzar, registrá los nombres de los integrantes de tu equipo. Este dato se va a incluir en todos los ejercicios.</p>
+    <div class="eyebrow">Marketing Digital 2027</div>
+    <h2>Registrá tu equipo y empresa</h2>
+    <p>Estos datos se van a incluir automáticamente en todos los ejercicios del semestre. Elegí bien la empresa — van a trabajar con ella durante todo el curso.</p>
+
     <label for="modal-team-input">Integrantes del equipo</label>
-    <input type="text" id="modal-team-input" placeholder="Ej: García, Martínez, Pereira" autocomplete="off" maxlength="120">
+    <input type="text" id="modal-team-input" placeholder="Ej: García, Martínez, Pereira" autocomplete="off" maxlength="150">
+
+    <hr class="modal-divider">
+
+    <label>Tipo de empresa</label>
+    <div class="tipo-chips" id="tipo-chips">
+      <button type="button" class="tipo-chip" data-tipo="Startup / E-commerce">🛒 Startup / E-commerce</button>
+      <button type="button" class="tipo-chip" data-tipo="Marca Personal">🙋 Marca Personal</button>
+      <button type="button" class="tipo-chip" data-tipo="Clínica / Salud">🏥 Clínica / Salud</button>
+      <button type="button" class="tipo-chip" data-tipo="Empresa B2B">🏢 Empresa B2B</button>
+      <button type="button" class="tipo-chip" data-tipo="ONG / Sin fines de lucro">💚 ONG</button>
+      <button type="button" class="tipo-chip" data-tipo="Otro">➕ Otro</button>
+    </div>
+
+    <label for="modal-empresa-input">Nombre de la empresa</label>
+    <input type="text" id="modal-empresa-input" placeholder="Ej: TechNido, Dr. Pérez Nutrición, BioGreen..." autocomplete="off" maxlength="120">
+
     <div class="modal-error" id="modal-error"></div>
     <button class="modal-btn" onclick="confirmTeam()">Entrar al portal →</button>
   </div>
@@ -147,8 +176,8 @@ footer{text-align:center;padding:28px 20px 48px;color:var(--muted);font-size:11.
 <header>
   <div class="header-inner">
     <div>
-      <div class="eyebrow">Universidad ORT Uruguay · 2026</div>
-      <h1>Marketing Digital para los Negocios</h1>
+      <div class="eyebrow">Universidad ORT Uruguay · 2027</div>
+      <h1>Marketing Digital 2027</h1>
       <p class="sub">Ejercicios y herramientas de clase — Docente: Carlos Pignataro</p>
     </div>
   </div>
@@ -157,7 +186,11 @@ footer{text-align:center;padding:28px 20px 48px;color:var(--muted);font-size:11.
 <div class="team-bar">
   <div class="team-bar-inner">
     <span class="team-label">Equipo:</span>
-    <span class="team-name" id="team-display"></span>
+    <div class="team-info-wrap">
+      <span class="team-name" id="team-display"></span>
+      <span class="team-sep" id="empresa-sep"> · </span>
+      <span class="empresa-name" id="empresa-display"></span>
+    </div>
     <button class="team-change" onclick="changeTeam()">Cambiar</button>
   </div>
 </div>
@@ -169,10 +202,12 @@ footer{text-align:center;padding:28px 20px 48px;color:var(--muted);font-size:11.
   </div>
 </div>
 
-<footer>Marketing Digital para los Negocios · Docente: Carlos Pignataro</footer>
+<footer>Marketing Digital 2027 · Docente: Carlos Pignataro</footer>
 
 <script>
 const STORAGE_KEY = 'mkd_equipo';
+const EMPRESA_KEY = 'mkd_empresa';
+const TIPO_KEY    = 'mkd_tipo';
 
 const MODULES = [
   { id:1,  color:'#0F3460', title:'Introducción al Marketing Digital',
@@ -237,26 +272,60 @@ const STATUS_INFO = {
   'special':    { txt:'Evaluación',      cls:'s-special'   },
 };
 
-/* ── Team modal ── */
-function getTeam(){ try{ return localStorage.getItem(STORAGE_KEY)||''; }catch{ return ''; } }
-function setTeam(v){ try{ localStorage.setItem(STORAGE_KEY, v); }catch{} }
+/* ── Team + Empresa modal ── */
+function getTeam()  { try{ return localStorage.getItem(STORAGE_KEY)||''; }catch{ return ''; } }
+function getEmpresa(){ try{ return localStorage.getItem(EMPRESA_KEY)||''; }catch{ return ''; } }
+function getTipo()  { try{ return localStorage.getItem(TIPO_KEY)||''; }catch{ return ''; } }
+function setTeam(v)  { try{ localStorage.setItem(STORAGE_KEY, v); }catch{} }
+function setEmpresa(v){ try{ localStorage.setItem(EMPRESA_KEY, v); }catch{} }
+function setTipo(v)  { try{ localStorage.setItem(TIPO_KEY, v); }catch{} }
+
+function updateBar(){
+  const t = getTeam(), e = getEmpresa();
+  document.getElementById('team-display').textContent = t;
+  document.getElementById('empresa-display').textContent = e ? e : '';
+  const sep = document.getElementById('empresa-sep');
+  if(sep) sep.style.display = (t && e) ? '' : 'none';
+}
+
+/* chip selection */
+let selectedTipo = '';
+document.querySelectorAll('.tipo-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tipo-chip').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedTipo = btn.dataset.tipo;
+  });
+});
 
 function confirmTeam(){
-  const v = document.getElementById('modal-team-input').value.trim();
-  if(!v){ document.getElementById('modal-error').textContent='Ingresá al menos un nombre antes de continuar.'; return; }
-  setTeam(v);
-  document.getElementById('team-display').textContent = v;
+  const equipo  = document.getElementById('modal-team-input').value.trim();
+  const empresa = document.getElementById('modal-empresa-input').value.trim();
+  const err = document.getElementById('modal-error');
+  if(!equipo){  err.textContent='Ingresá los integrantes del equipo.'; return; }
+  if(!empresa){ err.textContent='Ingresá el nombre de la empresa.'; return; }
+  err.textContent='';
+  setTeam(equipo);
+  setEmpresa(empresa);
+  if(selectedTipo) setTipo(selectedTipo);
+  updateBar();
   document.getElementById('team-modal').classList.add('hidden');
 }
 
 function changeTeam(){
   document.getElementById('modal-team-input').value = getTeam();
+  document.getElementById('modal-empresa-input').value = getEmpresa();
+  const saved = getTipo();
+  document.querySelectorAll('.tipo-chip').forEach(b => {
+    b.classList.toggle('selected', b.dataset.tipo === saved);
+  });
+  selectedTipo = saved;
   document.getElementById('modal-error').textContent = '';
   document.getElementById('team-modal').classList.remove('hidden');
   setTimeout(()=>document.getElementById('modal-team-input').focus(), 60);
 }
 
-document.getElementById('modal-team-input').addEventListener('keydown', e => { if(e.key==='Enter') confirmTeam(); });
+document.getElementById('modal-empresa-input').addEventListener('keydown', e => { if(e.key==='Enter') confirmTeam(); });
 
 /* ── Config fetch ── */
 async function fetchConfig(){
@@ -271,8 +340,12 @@ async function fetchConfig(){
 
 /* ── Render ── */
 function buildUrl(file){
-  const team = getTeam();
-  return 'ejercicios/' + file + (team ? '?equipo=' + encodeURIComponent(team) : '');
+  const team = getTeam(), empresa = getEmpresa();
+  const params = new URLSearchParams();
+  if(team)   params.set('equipo', team);
+  if(empresa) params.set('empresa', empresa);
+  const qs = params.toString();
+  return 'ejercicios/' + file + (qs ? '?' + qs : '');
 }
 
 function renderGrid(config){
@@ -313,11 +386,20 @@ function renderGrid(config){
 
 /* ── Init ── */
 (async function init(){
-  const team = getTeam();
-  if(team){
-    document.getElementById('team-display').textContent = team;
+  const team = getTeam(), empresa = getEmpresa();
+  if(team && empresa){
+    updateBar();
     document.getElementById('team-modal').classList.add('hidden');
   } else {
+    const saved = getTipo();
+    if(saved){
+      document.querySelectorAll('.tipo-chip').forEach(b => {
+        b.classList.toggle('selected', b.dataset.tipo === saved);
+      });
+      selectedTipo = saved;
+    }
+    document.getElementById('modal-team-input').value = team;
+    document.getElementById('modal-empresa-input').value = empresa;
     setTimeout(()=>document.getElementById('modal-team-input').focus(), 60);
   }
 

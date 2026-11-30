@@ -510,16 +510,14 @@
   document.getElementById('csv-btn').addEventListener('click', downloadCSV);
   document.getElementById('print-btn').addEventListener('click', () => window.print());
 
-  // Pre-fill team name from URL param or localStorage
-  (function prefillEquipo(){
+  // Pre-fill equipo + empresa from URL params or localStorage
+  (function prefill(){
     const params = new URLSearchParams(location.search);
-    const fromUrl = params.get('equipo');
-    const fromStorage = (function(){ try{ return localStorage.getItem('mkd_equipo')||''; }catch{ return ''; } })();
-    const equipo = fromUrl || fromStorage;
-    if(equipo){
-      const el = document.getElementById('equipo');
-      if(el && !el.value) el.value = equipo;
-    }
+    function ls(k){ try{ return localStorage.getItem(k)||''; }catch{ return ''; } }
+    const equipo  = params.get('equipo')  || ls('mkd_equipo');
+    const empresa = params.get('empresa') || ls('mkd_empresa');
+    if(equipo){  const el=document.getElementById('equipo');  if(el && !el.value) el.value=equipo; }
+    if(empresa){ const el=document.getElementById('empresa'); if(el && !el.value) el.value=empresa; }
   })();
 </script>
 
